@@ -3,11 +3,12 @@
 > Finding a translation is a bibliographic problem. Failing to find one is an epistemological problem.
 
 [![Deploy GitHub Pages](https://github.com/lorenhey/corpus-ineditum/actions/workflows/deploy.yml/badge.svg)](https://github.com/lorenhey/corpus-ineditum/actions/workflows/deploy.yml)
-[![Live Workbench](https://img.shields.io/badge/Live_Workbench-GitHub_Pages-amber.svg)](https://lorenhey.github.io/corpus-ineditum/)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
 
 CORPUS INEDITUM is a reproducible bibliographic research instrument designed to locate, investigate, classify, and audit historical works that may never have crossed a language barrier.
 
-**Interactive Web Observatory & Dossier Generator:** [https://lorenhey.github.io/corpus-ineditum/](https://lorenhey.github.io/corpus-ineditum/)
+**Static Catalog & Audit Fiche Explorer (GitHub Pages):** [https://lorenhey.github.io/corpus-ineditum/](https://lorenhey.github.io/corpus-ineditum/)
+*(Browse and filter `initial_corpus.jsonl`, import/export `.jsonl` audit batches, re-evaluate public domain heuristics across jurisdictions, inspect evidence logs, and export Markdown/JSON editorial dossiers; supports System / Dark / Light themes).*
 
 It exists to answer a question that libraries are structurally unequipped to handle: *What old books still exist exclusively in the language in which they were written?*
 
@@ -82,4 +83,12 @@ A book can disappear without being lost. Sometimes all that is required is that 
 
 ## License
 
-MIT License. See `LICENSE` for details.
+**Public Domain — CC0 1.0 Universal.**
+
+To the extent possible under law, all original code, tests, documentation, and web assets in this repository are dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/). See [`LICENSE`](LICENSE) for the full legal text.
+
+### Scope and Third-Party Notice
+
+* **Original repository work:** Dedicated to the public domain (`CC0-1.0`). No third-party fonts, icon packs, CSS frameworks, or vendored JavaScript libraries are included in the web interface.
+* **External Python dependencies:** Packages declared in `pyproject.toml` and installed via `pip` (`httpx`, `pydantic`, `sqlmodel`, `typer`, `rich`, `fastapi`, `uvicorn`, `jinja2`, `tenacity`, `rapidfuzz`, `hishel`, `beautifulsoup4`, `SPARQLWrapper`, and development tools) remain subject to their respective original licenses.
+* **Bibliographic metadata:** Factual catalog records in `initial_corpus.jsonl` and `data/corpus-dataset.js` were compiled via automated queries against Wikidata (CC0), Open Library, and the Internet Archive.

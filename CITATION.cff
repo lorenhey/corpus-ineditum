@@ -4,7 +4,8 @@ authors:
 - family-names: "Hey"
   given-names: "Loren"
 title: "CORPUS INEDITUM"
-version: 0.1.0
-date-released: 2026-09-03
+version: 2.0.0
+date-released: 2026-10-26
+license: CC0-1.0
 url: "https://github.com/lorenhey/corpus-ineditum"
 abstract: "A bibliographic archaeology instrument for discovering historical works that have never been translated into a target language."

@@ -100,7 +100,8 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 summary:focus-visible,
-tr:focus-visible {
+tr:focus-visible,
+.file-trigger:focus-within {
   outline: 2px solid var(--border-strong);
   outline-offset: 2px;
 }
@@ -853,11 +854,28 @@ select {
   }
 
   .corpus-table {
-    font-size: 0.84rem;
+    font-size: 0.78rem;
+    table-layout: fixed;
   }
 
   .corpus-table th,
   .corpus-table td {
-    padding: 0.4rem 0.45rem;
+    padding: 0.38rem 0.28rem;
+  }
+
+  .corpus-table .col-title { width: 34%; }
+  .corpus-table .col-author { width: 22%; }
+  .corpus-table .col-lang { width: 12%; }
+  .corpus-table .col-year { width: 12%; }
+  .corpus-table .col-pd { width: 20%; }
+
+  .corpus-table .work-author-cell {
+    overflow-wrap: break-word;
+  }
+
+  .corpus-table .cell-lang,
+  .corpus-table .cell-year,
+  .corpus-table .cell-pd {
+    font-size: 0.74rem;
   }
 }

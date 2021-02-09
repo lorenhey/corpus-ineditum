@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme-preference="system" data-theme="light">
+<html lang="es" data-theme-preference="system">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -82,8 +82,7 @@
       </dl>
 
       <div class="corpus-io-actions">
-        <label for="import-jsonl-input" class="control-btn">Cargar JSONL…</label>
-        <input type="file" id="import-jsonl-input" accept=".jsonl,.txt,.json" class="sr-only">
+        <label for="import-jsonl-input" class="control-btn file-trigger">Cargar JSONL…<input type="file" id="import-jsonl-input" accept=".jsonl,.txt,.json" class="sr-only"></label>
         <button type="button" id="export-jsonl-btn" class="control-btn">Exportar JSONL</button>
       </div>
       <p id="io-status-msg" class="inline-status" role="status" aria-live="polite"></p>

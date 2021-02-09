@@ -326,11 +326,45 @@
     }
 
     /**
+     * Extracts edition and digitalization counts from catalog evidence summaries when explicit fields are absent.
+     *
+     * @param {Array<Object>} evidences
+     * @returns {Object} { editionsCount, digitalizationsCount, hasCatalogData }
+     */
+    function extractCountsFromEvidences(evidences = []) {
+        let editionsCount = 0;
+        let digitalizationsCount = 0;
+        let hasCatalogData = false;
+
+        if (!Array.isArray(evidences)) {
+            return { editionsCount, digitalizationsCount, hasCatalogData };
+        }
+
+        evidences.forEach(ev => {
+            const text = String(ev.result || ev.result_summary || "");
+            const match = text.match(/Total\s+(\d+)\s+editions?\s+found/i);
+            if (match) {
+                hasCatalogData = true;
+                const count = Number(match[1]);
+                const sourceName = String(ev.source || "").toLowerCase();
+                if (sourceName.includes("archive")) {
+                    digitalizationsCount += count;
+                } else {
+                    editionsCount += count;
+                }
+            }
+        });
+
+        return { editionsCount, digitalizationsCount, hasCatalogData };
+    }
+
+    /**
      * Full audit of a work object.
      */
     function auditWork(work, targetLang = "es", options = {}) {
-        const authorDeathYear = work.authorDeathYear || (work.author && work.author.death_year) || null;
+        const authorDeathYear = work.authorDeathYear || (work.author && work.author.death_year) || work.author_death_year || null;
         const publicationYear = work.estimated_year || work.estimated_first_publication_year || null;
+        const explicitJurisdiction = Boolean(options.jurisdiction);
 
         const pd = assessPublicDomain({
             authorDeathYear,
@@ -339,9 +373,15 @@
             jurisdiction: options.jurisdiction || "LIFE_70"
         });
 
-        const evidences = work.evidences || [];
+        const evidences = Array.isArray(work.evidences) ? work.evidences : [];
         const targetEditions = work.target_editions_count || 0;
-        const originalEditions = work.original_editions_count || 0;
+        const parsedCounts = extractCountsFromEvidences(evidences);
+        const originalEditions = work.original_editions_count !== undefined
+            ? work.original_editions_count
+            : parsedCounts.editionsCount;
+        const digitalizationsCount = work.digitalizations_count !== undefined
+            ? work.digitalizations_count
+            : parsedCounts.digitalizationsCount;
 
         const auditResult = evaluateAuditEvidence({
             targetLang,
@@ -350,12 +390,26 @@
             originalEditionsFound: originalEditions
         });
 
-        const obscurity = calculateObscurityScore({
-            editionsCount: originalEditions || (work.evidences ? work.evidences.length * 2 : 0),
-            digitalizationsCount: work.digitalizations_count || 1,
-            sitelinksCount: work.sitelinks_count || 0,
-            holdingsCount: work.holdings_count || 0
-        });
+        const hasObscurityData =
+            work.original_editions_count !== undefined ||
+            work.digitalizations_count !== undefined ||
+            work.sitelinks_count !== undefined ||
+            work.holdings_count !== undefined ||
+            parsedCounts.hasCatalogData;
+
+        const obscurity = hasObscurityData
+            ? calculateObscurityScore({
+                editionsCount: originalEditions,
+                digitalizationsCount: digitalizationsCount,
+                sitelinksCount: work.sitelinks_count || 0,
+                holdingsCount: work.holdings_count || 0
+            })
+            : {
+                score: null,
+                label: "UNKNOWN",
+                description: "Sin datos cuantitativos de catálogos para estimar oscuridad bibliográfica.",
+                insufficientData: true
+            };
 
         return {
             title: work.title || work.canonical_title,
@@ -366,7 +420,7 @@
             author_death_year: authorDeathYear,
             status: work.status || auditResult.status,
             coverage_score: work.coverage_score !== undefined ? work.coverage_score : auditResult.coverageScore,
-            pd_status: work.pd_status || pd.status,
+            pd_status: explicitJurisdiction ? pd.status : (work.pd_status || pd.status),
             pd_details: pd,
             obscurity: obscurity,
             conclusion: work.conclusion || auditResult.conclusionNotes,
@@ -555,7 +609,7 @@ ${evidenceRows}
 ## 4. Estado de Propiedad Intelectual & Dominio Público
 - **Dictamen:** \`${w.pd_status}\`
 - **Regla:** ${w.pd_details?.ruleApplied || "Life + 70"}
-- **Fundamentación Jurídica:** ${w.pd_details?.explanation || "Obra histórica con más de 70 años post mortem auctoris."}
+- **Fundamentación Jurídica:** ${w.pd_details?.explanation || "Evaluación heurística preliminar sujeta a verificación jurídica."}
 
 ## 5. Directiva Editorial (Doctrina Domicilio Indeterminado)
 > **Principio de Traducción Directa:** *No se traducen traducciones*. Si esta obra es seleccionada para su publicación en lengua castellana, el texto fuente debe ser cotejado directamente sobre el original impreso o manuscrito en \`${w.original_language}\` (edición príncipe o digitalización de alta resolución), excluyendo cualquier intermediación mediante versiones terciarias.

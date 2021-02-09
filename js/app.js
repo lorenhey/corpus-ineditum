@@ -1,26 +1,33 @@
 /**
- * CORPUS INEDITUM - Main Application Controller
+ * CORPUS INEDITUM — Controlador de interfaz estática
  * v2.0.0
  */
 
 (function () {
+    const THEME_STORAGE_KEY = 'corpus-ineditum-theme';
+    const mediaDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
     let currentCorpus = [];
-    let selectedWork = null;
+    let selectedRawItem = null;
+    let selectedAuditedWork = null;
+    let activeJurisdiction = 'LIFE_70';
     let activeFilters = {
-        search: "",
-        language: "ALL",
-        century: "ALL",
-        status: "ALL",
-        pd_status: "ALL"
+        search: '',
+        language: 'ALL',
+        century: 'ALL',
+        status: 'ALL',
+        pd_status: 'ALL'
     };
 
-    // DOM Elements
     const elements = {
-        // Metrics
+        themeButtons: document.querySelectorAll('[data-theme-choice]'),
+
+        // Summary strip
         metricTotalWorks: document.getElementById('metric-total-works'),
         metricStrongNeg: document.getElementById('metric-strong-neg'),
         metricPublicDomain: document.getElementById('metric-pd-ratio'),
         metricAvgCoverage: document.getElementById('metric-avg-coverage'),
+        ioStatusMsg: document.getElementById('io-status-msg'),
 
         // Filters
         searchInput: document.getElementById('search-input'),
@@ -30,38 +37,41 @@
         filterPd: document.getElementById('filter-pd'),
         resetFiltersBtn: document.getElementById('reset-filters-btn'),
 
-        // Table
+        // Catalog table
         corpusTableBody: document.getElementById('corpus-table-body'),
-        filteredCountBadge: document.getElementById('filtered-count-badge'),
+        filteredCountLabel: document.getElementById('filtered-count-label'),
 
-        // Inspector
+        // Fiche
+        fichePositionLabel: document.getElementById('fiche-position-label'),
         inspectorEmptyState: document.getElementById('inspector-empty-state'),
         inspectorContent: document.getElementById('inspector-content'),
         workDetailTitle: document.getElementById('work-detail-title'),
         workDetailAuthor: document.getElementById('work-detail-author'),
         workDetailLang: document.getElementById('work-detail-lang'),
         workDetailYear: document.getElementById('work-detail-year'),
-        workDetailStatusBadge: document.getElementById('work-detail-status-badge'),
-        workDetailPdBadge: document.getElementById('work-detail-pd-badge'),
-        gaugeFill: document.getElementById('gauge-fill'),
-        gaugeScoreVal: document.getElementById('gauge-score-val'),
+        workDetailTargetLang: document.getElementById('work-detail-target-lang'),
+        workDetailStatus: document.getElementById('work-detail-status'),
+        ficheCoverageVal: document.getElementById('fiche-coverage-val'),
         epistemicCertaintyNote: document.getElementById('epistemic-certainty-note'),
-        evidenceListContainer: document.getElementById('evidence-list-container'),
+        evidenceTableBody: document.getElementById('evidence-table-body'),
+        ficheJurisdictionSelect: document.getElementById('fiche-jurisdiction-select'),
+        workDetailPd: document.getElementById('work-detail-pd'),
+        pdRuleText: document.getElementById('pd-rule-text'),
         pdJurisdictionText: document.getElementById('pd-jurisdiction-text'),
-        pdRuleBadge: document.getElementById('pd-rule-badge'),
-        obscurityIndexVal: document.getElementById('obscurity-index-val'),
-        obscurityLabelBadge: document.getElementById('obscurity-label-badge'),
+        obscuritySummary: document.getElementById('obscurity-summary'),
         obscurityDesc: document.getElementById('obscurity-desc'),
+        workCliCommand: document.getElementById('work-cli-command'),
         markdownDossierCode: document.getElementById('markdown-dossier-code'),
         jsonDossierCode: document.getElementById('json-dossier-code'),
 
-        // Action Buttons
+        // Actions
         copyDossierBtn: document.getElementById('copy-dossier-btn'),
         downloadDossierBtn: document.getElementById('download-dossier-btn'),
+        copyStatusMsg: document.getElementById('copy-status-msg'),
         exportJsonlBtn: document.getElementById('export-jsonl-btn'),
         importJsonlInput: document.getElementById('import-jsonl-input'),
 
-        // Custom Auditor Form
+        // Manual evaluator form
         customAuditForm: document.getElementById('custom-audit-form'),
         customTitleInput: document.getElementById('custom-title-input'),
         customAuthorInput: document.getElementById('custom-author-input'),
@@ -70,27 +80,88 @@
         customOriginalLangInput: document.getElementById('custom-original-lang-input'),
         customTargetLangInput: document.getElementById('custom-target-lang-input'),
         customJurisdictionSelect: document.getElementById('custom-jurisdiction-select'),
-        customRunAuditBtn: document.getElementById('custom-run-audit-btn')
+        formStatusMsg: document.getElementById('form-status-msg')
     };
 
-    /**
-     * Initializes the workbench.
-     */
+    /* ------------------------------------------------------------
+     * Theme management: Sistema (default) / Oscuro / Claro
+     * ------------------------------------------------------------ */
+    function readThemePreference() {
+        try {
+            const saved = localStorage.getItem(THEME_STORAGE_KEY);
+            if (saved === 'system' || saved === 'dark' || saved === 'light') {
+                return saved;
+            }
+        } catch (e) {}
+        return 'system';
+    }
+
+    function applyTheme(pref, persist) {
+        const validPref = (pref === 'dark' || pref === 'light' || pref === 'system') ? pref : 'system';
+        const resolved = validPref === 'system'
+            ? (mediaDark && mediaDark.matches ? 'dark' : 'light')
+            : validPref;
+
+        document.documentElement.dataset.themePreference = validPref;
+        document.documentElement.dataset.theme = resolved;
+
+        if (persist) {
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, validPref);
+            } catch (e) {}
+        }
+
+        elements.themeButtons.forEach(btn => {
+            const isCurrent = btn.getAttribute('data-theme-choice') === validPref;
+            btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        });
+    }
+
+    function initTheme() {
+        applyTheme(readThemePreference(), false);
+
+        elements.themeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const choice = btn.getAttribute('data-theme-choice');
+                applyTheme(choice, true);
+            });
+        });
+
+        if (mediaDark) {
+            const onMediaChange = () => {
+                if (readThemePreference() === 'system') {
+                    applyTheme('system', false);
+                }
+            };
+            if (typeof mediaDark.addEventListener === 'function') {
+                mediaDark.addEventListener('change', onMediaChange);
+            } else if (typeof mediaDark.addListener === 'function') {
+                mediaDark.addListener(onMediaChange);
+            }
+        }
+    }
+
+    /* ------------------------------------------------------------
+     * Initialization & Data Loading
+     * ------------------------------------------------------------ */
     function init() {
-        // Load initial data
+        initTheme();
+
         if (window.INITIAL_CORPUS_DATA && Array.isArray(window.INITIAL_CORPUS_DATA)) {
-            currentCorpus = window.INITIAL_CORPUS_DATA;
+            currentCorpus = window.INITIAL_CORPUS_DATA.slice();
             setupApp();
         } else {
-            // Attempt fetch for local web server environments
             fetch('initial_corpus.jsonl')
-                .then(res => res.text())
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.text();
+                })
                 .then(text => {
                     currentCorpus = CorpusEngine.parseCorpusJsonl(text);
                     setupApp();
                 })
                 .catch(err => {
-                    console.error("Could not load initial corpus:", err);
+                    setStatus(elements.ioStatusMsg, `No se pudo cargar initial_corpus.jsonl (${err.message}).`);
                     setupApp();
                 });
         }
@@ -100,226 +171,316 @@
         updateAggregateMetrics();
         bindEvents();
         renderTable();
-        // Automatically select the first item if available
         if (currentCorpus.length > 0) {
             selectWork(currentCorpus[0]);
+        } else {
+            showEmptyInspector();
         }
     }
 
-    /**
-     * Updates top summary metric cards.
-     */
     function updateAggregateMetrics() {
         const stats = CorpusEngine.computeCorpusStats(currentCorpus);
-        if (elements.metricTotalWorks) elements.metricTotalWorks.textContent = stats.total;
-        if (elements.metricStrongNeg) elements.metricStrongNeg.textContent = `${stats.strongNegativeEvidenceRatio}%`;
-        if (elements.metricPublicDomain) elements.metricPublicDomain.textContent = `${stats.publicDomainRatio}%`;
-        if (elements.metricAvgCoverage) elements.metricAvgCoverage.textContent = `${stats.averageCoverage}%`;
+        if (elements.metricTotalWorks) elements.metricTotalWorks.textContent = String(stats.total);
+        if (elements.metricStrongNeg) elements.metricStrongNeg.textContent = `${stats.strongNegativeEvidenceRatio} %`;
+        if (elements.metricPublicDomain) elements.metricPublicDomain.textContent = `${stats.publicDomainRatio} %`;
+        if (elements.metricAvgCoverage) elements.metricAvgCoverage.textContent = `${stats.averageCoverage} %`;
     }
 
-    /**
-     * Renders table rows based on active filters.
-     */
+    function formatPdShort(pdStatus) {
+        switch (pdStatus) {
+            case CorpusEngine.PublicDomainStatus.PUBLIC_DOMAIN_CONFIRMED:
+                return 'Confirmado';
+            case CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN:
+                return 'Probable';
+            case CorpusEngine.PublicDomainStatus.NOT_PUBLIC_DOMAIN:
+                return 'Protegido';
+            default:
+                return 'Incierto';
+        }
+    }
+
+    /* ------------------------------------------------------------
+     * Catalog Table Rendering
+     * ------------------------------------------------------------ */
     function renderTable() {
         const filtered = CorpusEngine.filterCorpus(currentCorpus, activeFilters);
-        if (elements.filteredCountBadge) {
-            elements.filteredCountBadge.textContent = `${filtered.length} / ${currentCorpus.length}`;
+        if (elements.filteredCountLabel) {
+            elements.filteredCountLabel.textContent = `Mostrando ${filtered.length} de ${currentCorpus.length} obras`;
         }
 
         elements.corpusTableBody.innerHTML = '';
 
         if (filtered.length === 0) {
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
-                No se encontraron obras con los filtros aplicados.
-            </td>`;
+            const td = document.createElement('td');
+            td.colSpan = 5;
+            td.className = 'table-empty-cell';
+            td.textContent = 'No se encontraron obras con los filtros aplicados.';
+            tr.appendChild(td);
             elements.corpusTableBody.appendChild(tr);
             return;
         }
 
         filtered.forEach(item => {
             const tr = document.createElement('tr');
-            if (selectedWork && (selectedWork.title === item.title)) {
+            tr.tabIndex = 0;
+
+            const isSelected = selectedRawItem === item;
+            if (isSelected) {
                 tr.classList.add('active-row');
+                tr.setAttribute('aria-selected', 'true');
+            } else {
+                tr.setAttribute('aria-selected', 'false');
             }
 
-            const author = typeof item.author === 'string' ? item.author : (item.author?.name || "Desconocido");
-            const langCode = (item.original_language || "de").toUpperCase();
-            const yearStr = item.estimated_year || "S/D";
-            const isPd = item.pd_status === CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN || item.pd_status === CorpusEngine.PublicDomainStatus.PUBLIC_DOMAIN_CONFIRMED;
+            const author = typeof item.author === 'string'
+                ? item.author
+                : (item.author && item.author.name ? item.author.name : 'Desconocido');
+            const langCode = (item.original_language || 'und').toLowerCase();
+            const yearStr = item.estimated_year !== null && item.estimated_year !== undefined && item.estimated_year !== ''
+                ? String(item.estimated_year)
+                : 's. f.';
+            const pdLabel = formatPdShort(item.pd_status);
 
             tr.innerHTML = `
-                <td class="work-title-cell">${escapeHtml(item.title)}</td>
+                <td class="work-title-cell">${escapeHtml(item.title || 'Sin título')}</td>
                 <td class="work-author-cell">${escapeHtml(author)}</td>
-                <td><span class="badge badge-dim">${langCode}</span></td>
-                <td style="font-family: var(--font-mono);">${yearStr}</td>
-                <td>
-                    <span class="badge ${isPd ? 'badge-emerald' : 'badge-amber'}">
-                        ${isPd ? 'PD LIBRE' : 'PD INCIERTO'}
-                    </span>
-                </td>
+                <td class="cell-lang">${escapeHtml(langCode)}</td>
+                <td class="cell-year">${escapeHtml(yearStr)}</td>
+                <td class="cell-pd">${escapeHtml(pdLabel)}</td>
             `;
 
-            tr.addEventListener('click', () => {
+            const activateRow = () => {
                 selectWork(item);
-                // Highlight active row
-                document.querySelectorAll('#corpus-table-body tr').forEach(r => r.classList.remove('active-row'));
-                tr.classList.add('active-row');
+                renderTableSelectionOnly(item);
+            };
+
+            tr.addEventListener('click', activateRow);
+            tr.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activateRow();
+                }
             });
 
+            tr._corpusItem = item;
             elements.corpusTableBody.appendChild(tr);
         });
     }
 
-    /**
-     * Inspects a selected work in the right-hand dossier pane.
-     */
-    function selectWork(rawItem) {
-        if (!rawItem) return;
-        selectedWork = CorpusEngine.auditWork(rawItem, "es");
-
-        if (elements.inspectorEmptyState) elements.inspectorEmptyState.style.display = 'none';
-        if (elements.inspectorContent) elements.inspectorContent.style.display = 'flex';
-
-        // Title and author
-        elements.workDetailTitle.textContent = selectedWork.title;
-        elements.workDetailAuthor.textContent = selectedWork.author;
-        elements.workDetailLang.textContent = CorpusEngine.LanguageNames[selectedWork.original_language] || selectedWork.original_language;
-        elements.workDetailYear.textContent = selectedWork.estimated_year ? `${selectedWork.estimated_year} d.C.` : "Año no determinado";
-
-        // Badges
-        const isPd = selectedWork.pd_status === CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN || selectedWork.pd_status === CorpusEngine.PublicDomainStatus.PUBLIC_DOMAIN_CONFIRMED;
-        elements.workDetailPdBadge.className = `badge ${isPd ? 'badge-emerald' : 'badge-amber'}`;
-        elements.workDetailPdBadge.textContent = selectedWork.pd_status;
-
-        elements.workDetailStatusBadge.className = `badge ${selectedWork.status === CorpusEngine.TranslationStatus.STRONG_NO_TRANSLATION_EVIDENCE ? 'badge-amber' : 'badge-cyan'}`;
-        elements.workDetailStatusBadge.textContent = selectedWork.status;
-
-        // Gauge
-        const coverage = selectedWork.coverage_score || 0;
-        elements.gaugeFill.style.width = `${coverage}%`;
-        elements.gaugeScoreVal.textContent = `${coverage}%`;
-        elements.epistemicCertaintyNote.textContent = selectedWork.conclusion;
-
-        // Evidence list
-        elements.evidenceListContainer.innerHTML = '';
-        if (Array.isArray(selectedWork.evidences) && selectedWork.evidences.length > 0) {
-            selectedWork.evidences.forEach(ev => {
-                const div = document.createElement('div');
-                div.className = 'evidence-item';
-                div.innerHTML = `
-                    <div class="evidence-item-header">
-                        <span>🏛️ ${escapeHtml(ev.source)}</span>
-                        <span class="badge badge-dim">${escapeHtml(ev.query || ev.query_type || "Búsqueda")}</span>
-                    </div>
-                    <div class="evidence-item-body">
-                        ${escapeHtml(ev.result || ev.result_summary || "Sin detalles.")}
-                    </div>
-                `;
-                elements.evidenceListContainer.appendChild(div);
-            });
-        } else {
-            elements.evidenceListContainer.innerHTML = `<div class="evidence-item" style="color: var(--text-dim);">No se registran fuentes detalladas para este registro.</div>`;
-        }
-
-        // Public domain section
-        elements.pdRuleBadge.textContent = selectedWork.pd_details?.ruleApplied || "Life + 70";
-        elements.pdJurisdictionText.textContent = selectedWork.pd_details?.explanation || "Evaluación heurística de derechos.";
-
-        // Obscurity index
-        const obs = selectedWork.obscurity || CorpusEngine.calculateObscurityScore({});
-        elements.obscurityIndexVal.textContent = obs.score;
-        elements.obscurityLabelBadge.textContent = obs.label;
-        elements.obscurityDesc.textContent = obs.description;
-
-        // Dossiers
-        const markdown = CorpusEngine.generateEditorialDossier(selectedWork);
-        elements.markdownDossierCode.textContent = markdown;
-        elements.jsonDossierCode.textContent = JSON.stringify(selectedWork, null, 2);
+    function renderTableSelectionOnly(item) {
+        const rows = elements.corpusTableBody.querySelectorAll('tr');
+        rows.forEach(row => {
+            const active = row._corpusItem === item;
+            row.classList.toggle('active-row', active);
+            row.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
     }
 
-    /**
-     * Binds UI events.
-     */
+    /* ------------------------------------------------------------
+     * Bibliographic Audit Fiche
+     * ------------------------------------------------------------ */
+    function showEmptyInspector() {
+        selectedRawItem = null;
+        selectedAuditedWork = null;
+        if (elements.inspectorEmptyState) elements.inspectorEmptyState.hidden = false;
+        if (elements.inspectorContent) elements.inspectorContent.hidden = true;
+        if (elements.fichePositionLabel) elements.fichePositionLabel.textContent = 'Sin selección';
+    }
+
+    function selectWork(rawItem) {
+        if (!rawItem) {
+            showEmptyInspector();
+            return;
+        }
+
+        selectedRawItem = rawItem;
+        const targetLang = rawItem.target_language || 'es';
+        const auditOptions = rawItem._jurisdiction
+            ? { jurisdiction: rawItem._jurisdiction }
+            : (activeJurisdiction ? { jurisdiction: activeJurisdiction } : {});
+
+        if (rawItem._jurisdiction && elements.ficheJurisdictionSelect) {
+            activeJurisdiction = rawItem._jurisdiction;
+            elements.ficheJurisdictionSelect.value = activeJurisdiction;
+        }
+
+        selectedAuditedWork = CorpusEngine.auditWork(rawItem, targetLang, auditOptions);
+
+        if (elements.inspectorEmptyState) elements.inspectorEmptyState.hidden = true;
+        if (elements.inspectorContent) elements.inspectorContent.hidden = false;
+
+        const idx = currentCorpus.indexOf(rawItem);
+        if (elements.fichePositionLabel) {
+            elements.fichePositionLabel.textContent = idx >= 0
+                ? `Registro ${idx + 1} de ${currentCorpus.length}`
+                : 'Ficha en sesión';
+        }
+
+        elements.workDetailTitle.textContent = selectedAuditedWork.title || 'Sin título';
+        elements.workDetailAuthor.textContent = selectedAuditedWork.author || 'Desconocido';
+        elements.workDetailLang.textContent =
+            CorpusEngine.LanguageNames[selectedAuditedWork.original_language] ||
+            selectedAuditedWork.original_language ||
+            'Desconocido';
+        elements.workDetailYear.textContent = selectedAuditedWork.estimated_year
+            ? String(selectedAuditedWork.estimated_year)
+            : 'No determinado';
+        elements.workDetailTargetLang.textContent =
+            CorpusEngine.LanguageNames[selectedAuditedWork.target_language] ||
+            selectedAuditedWork.target_language ||
+            'es';
+
+        elements.workDetailStatus.textContent = selectedAuditedWork.status;
+
+        const evCount = Array.isArray(selectedAuditedWork.evidences) ? selectedAuditedWork.evidences.length : 0;
+        const covInfo = CorpusEngine.calculateCoverageScore(selectedAuditedWork.evidences || [], Math.max(evCount, 2));
+        const coverageScore = selectedAuditedWork.coverage_score !== undefined
+            ? selectedAuditedWork.coverage_score
+            : covInfo.score;
+        elements.ficheCoverageVal.textContent = evCount > 0
+            ? `${coverageScore} % (${covInfo.successCount} de ${evCount} fuentes respondieron)`
+            : `${coverageScore} % (sin consultas a catálogos)`;
+
+        elements.epistemicCertaintyNote.textContent = selectedAuditedWork.conclusion || 'Sin dictamen registrado.';
+
+        // Evidence table
+        elements.evidenceTableBody.innerHTML = '';
+        if (evCount > 0) {
+            selectedAuditedWork.evidences.forEach(ev => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${escapeHtml(ev.source || 'Desconocida')}</td>
+                    <td class="evidence-strategy">${escapeHtml(ev.query || ev.query_type || '—')}</td>
+                    <td>${escapeHtml(ev.result || ev.result_summary || 'Sin detalles.')}</td>
+                `;
+                elements.evidenceTableBody.appendChild(tr);
+            });
+        } else {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td colspan="3" class="table-empty-cell">No se registran consultas a catálogos para esta ficha. Ejecute la auditoría desde la CLI para incorporar evidencia verificable.</td>`;
+            elements.evidenceTableBody.appendChild(tr);
+        }
+
+        // Public domain & obscurity
+        elements.workDetailPd.textContent = selectedAuditedWork.pd_status;
+        elements.pdRuleText.textContent = selectedAuditedWork.pd_details?.ruleApplied || 'Datos insuficientes';
+        elements.pdJurisdictionText.textContent =
+            selectedAuditedWork.pd_details?.explanation || 'Sin fundamentación registrada.';
+
+        const obs = selectedAuditedWork.obscurity;
+        if (obs && !obs.insufficientData && obs.score !== null && obs.score !== undefined) {
+            elements.obscuritySummary.textContent = `${obs.score} / 100 (${obs.label})`;
+            elements.obscurityDesc.textContent = obs.description || '';
+        } else {
+            elements.obscuritySummary.textContent = 'UNKNOWN (sin datos de catálogos)';
+            elements.obscurityDesc.textContent = obs && obs.description ? obs.description : '';
+        }
+
+        // Reproducible CLI command
+        elements.workCliCommand.textContent = buildCliCommand(selectedAuditedWork);
+
+        // Dossier Markdown & JSON
+        elements.markdownDossierCode.textContent = CorpusEngine.generateEditorialDossier(selectedAuditedWork);
+        elements.jsonDossierCode.textContent = JSON.stringify(selectedAuditedWork, null, 2);
+
+        setStatus(elements.copyStatusMsg, '');
+    }
+
+    function buildCliCommand(work) {
+        const safeTitle = String(work.title || '').replace(/"/g, '\\"');
+        const author = work.author && work.author !== 'Desconocido' ? String(work.author).replace(/"/g, '\\"') : '';
+        const target = work.target_language || 'es';
+        let cmd = `corpus-ineditum audit "${safeTitle}"`;
+        if (author) {
+            cmd += ` --author "${author}"`;
+        }
+        cmd += ` --target-language ${target}`;
+        return cmd;
+    }
+
+    /* ------------------------------------------------------------
+     * UI Event Bindings
+     * ------------------------------------------------------------ */
     function bindEvents() {
-        // Search Input
         elements.searchInput.addEventListener('input', (e) => {
             activeFilters.search = e.target.value;
             renderTable();
         });
 
-        // Language Select
         elements.filterLang.addEventListener('change', (e) => {
             activeFilters.language = e.target.value;
             renderTable();
         });
 
-        // Century Select
         elements.filterCentury.addEventListener('change', (e) => {
             activeFilters.century = e.target.value;
             renderTable();
         });
 
-        // Status Select
         elements.filterStatus.addEventListener('change', (e) => {
             activeFilters.status = e.target.value;
             renderTable();
         });
 
-        // Public Domain Select
         elements.filterPd.addEventListener('change', (e) => {
             activeFilters.pd_status = e.target.value;
             renderTable();
         });
 
-        // Reset Filters
         elements.resetFiltersBtn.addEventListener('click', () => {
-            activeFilters = { search: "", language: "ALL", century: "ALL", status: "ALL", pd_status: "ALL" };
-            elements.searchInput.value = "";
-            elements.filterLang.value = "ALL";
-            elements.filterCentury.value = "ALL";
-            elements.filterStatus.value = "ALL";
-            elements.filterPd.value = "ALL";
+            activeFilters = { search: '', language: 'ALL', century: 'ALL', status: 'ALL', pd_status: 'ALL' };
+            elements.searchInput.value = '';
+            elements.filterLang.value = 'ALL';
+            elements.filterCentury.value = 'ALL';
+            elements.filterStatus.value = 'ALL';
+            elements.filterPd.value = 'ALL';
             renderTable();
         });
 
-        // Tab Navigation in Inspector
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const targetPane = btn.getAttribute('data-tab');
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab'));
-                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active-pane'));
-
-                btn.classList.add('active-tab');
-                const pane = document.getElementById(targetPane);
-                if (pane) pane.classList.add('active-pane');
-            });
+        // Live jurisdiction re-evaluation on active fiche
+        elements.ficheJurisdictionSelect.addEventListener('change', (e) => {
+            activeJurisdiction = e.target.value;
+            if (selectedRawItem) {
+                delete selectedRawItem._jurisdiction;
+                selectWork(selectedRawItem);
+            }
         });
 
-        // Copy Dossier
+        // Copy Markdown dossier
         elements.copyDossierBtn.addEventListener('click', () => {
-            if (!selectedWork) return;
-            const md = CorpusEngine.generateEditorialDossier(selectedWork);
-            navigator.clipboard.writeText(md).then(() => {
-                const originalText = elements.copyDossierBtn.innerHTML;
-                elements.copyDossierBtn.innerHTML = '✓ ¡Copiado!';
-                setTimeout(() => { elements.copyDossierBtn.innerHTML = originalText; }, 2000);
-            });
+            if (!selectedAuditedWork) return;
+            const md = CorpusEngine.generateEditorialDossier(selectedAuditedWork);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(md)
+                    .then(() => {
+                        setStatus(elements.copyStatusMsg, 'Dossier copiado al portapapeles.');
+                        setTimeout(() => setStatus(elements.copyStatusMsg, ''), 2500);
+                    })
+                    .catch(() => {
+                        setStatus(elements.copyStatusMsg, 'No se pudo acceder al portapapeles; utilice la descarga .md.');
+                    });
+            } else {
+                setStatus(elements.copyStatusMsg, 'Portapapeles no disponible en este contexto; utilice la descarga .md.');
+            }
         });
 
-        // Download Markdown Dossier
+        // Download Markdown dossier
         elements.downloadDossierBtn.addEventListener('click', () => {
-            if (!selectedWork) return;
-            const md = CorpusEngine.generateEditorialDossier(selectedWork);
-            const safeName = (selectedWork.title || "dossier").replace(/[^a-zA-Z0-9_-]/g, "_").toLowerCase();
+            if (!selectedAuditedWork) return;
+            const md = CorpusEngine.generateEditorialDossier(selectedAuditedWork);
+            const safeName = (selectedAuditedWork.title || 'dossier').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
             downloadBlob(md, `dossier_${safeName}.md`, 'text/markdown;charset=utf-8;');
+            setStatus(elements.copyStatusMsg, 'Archivo .md generado.');
+            setTimeout(() => setStatus(elements.copyStatusMsg, ''), 2500);
         });
 
-        // Export Entire Corpus as JSONL
+        // Export filtered corpus to JSONL
         elements.exportJsonlBtn.addEventListener('click', () => {
             const filtered = CorpusEngine.filterCorpus(currentCorpus, activeFilters);
             const jsonl = CorpusEngine.serializeCorpusJsonl(filtered);
             downloadBlob(jsonl, 'corpus_ineditum_export.jsonl', 'application/x-ndjson;charset=utf-8;');
+            setStatus(elements.ioStatusMsg, `Exportadas ${filtered.length} obras a corpus_ineditum_export.jsonl.`);
         });
 
         // Import custom JSONL
@@ -335,80 +496,77 @@
                         updateAggregateMetrics();
                         renderTable();
                         selectWork(currentCorpus[0]);
-                        alert(`¡Importación exitosa! Se cargaron ${parsed.length} obras al corpus.`);
+                        renderTableSelectionOnly(currentCorpus[0]);
+                        setStatus(elements.ioStatusMsg, `Se cargaron ${parsed.length} registros desde ${file.name}.`);
                     } else {
-                        alert("El archivo no contenía registros válidos en formato JSONL.");
+                        setStatus(elements.ioStatusMsg, 'El archivo no contiene registros JSONL válidos.');
                     }
                 } catch (err) {
-                    alert(`Error al procesar JSONL: ${err.message}`);
+                    setStatus(elements.ioStatusMsg, `Error al leer el archivo JSONL: ${err.message}`);
                 }
             };
             reader.readAsText(file);
+            e.target.value = '';
         });
 
-        // Custom Auditor Simulation
+        // Honest manual Public Domain evaluator & draft fiche creator
         elements.customAuditForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const title = elements.customTitleInput.value.trim();
             const author = elements.customAuthorInput.value.trim();
-            const deathYear = elements.customDeathYearInput.value ? Number(elements.customDeathYearInput.value) : null;
-            const pubYear = elements.customPubYearInput.value ? Number(elements.customPubYearInput.value) : null;
+            const deathYearRaw = elements.customDeathYearInput.value.trim();
+            const pubYearRaw = elements.customPubYearInput.value.trim();
+            const deathYear = deathYearRaw !== '' ? Number(deathYearRaw) : null;
+            const pubYear = pubYearRaw !== '' ? Number(pubYearRaw) : null;
             const origLang = elements.customOriginalLangInput.value;
             const targetLang = elements.customTargetLangInput.value;
             const jurisdiction = elements.customJurisdictionSelect.value;
 
             if (!title) {
-                alert("Por favor ingresá al menos el título de la obra.");
+                setStatus(elements.formStatusMsg, 'Ingrese el título original de la obra.');
+                elements.customTitleInput.focus();
                 return;
             }
 
-            // Synthesize evidence simulations across Open Library and Internet Archive
-            const simulatedEvidences = [
-                {
-                    source: "Open Library",
-                    query: "Author+Title exact match",
-                    result: `Consulta simulada a API: 0 ediciones detectadas en ${targetLang.toUpperCase()}. Cobertura de títulos en ${origLang.toUpperCase()} confirmada.`
-                },
-                {
-                    source: "Internet Archive",
-                    query: "Metadata search (mediatype:texts)",
-                    result: `0 digitalizaciones o traducciones localizadas en lengua meta (${targetLang.toUpperCase()}).`
-                },
-                {
-                    source: "Wikidata / KVK",
-                    query: "SPARQL work translation property (P655)",
-                    result: `Propiedad de traducción hacia '${targetLang}' ausente en la entidad bibliográfica.`
-                }
-            ];
-
-            const customWork = {
-                title,
-                author: { name: author, death_year: deathYear },
+            const manualRecord = {
+                title: title,
+                author: author || 'Desconocido',
                 original_language: origLang,
                 target_language: targetLang,
-                estimated_year: pubYear,
-                authorDeathYear: deathYear,
-                evidences: simulatedEvidences,
-                target_editions_count: 0,
-                original_editions_count: 5
+                estimated_year: Number.isFinite(pubYear) ? pubYear : null,
+                author_death_year: Number.isFinite(deathYear) ? deathYear : null,
+                evidences: [],
+                conclusion: `Ficha creada en modo estático sin consultas a catálogos externos. Ejecute la CLI (corpus-ineditum audit) para recabar evidencia en Open Library, Internet Archive y Wikidata antes de emitir un dictamen sobre traducciones al ${targetLang.toUpperCase()}.`,
+                _jurisdiction: jurisdiction
             };
 
-            const audited = CorpusEngine.auditWork(customWork, targetLang, { jurisdiction });
+            const audited = CorpusEngine.auditWork(manualRecord, targetLang, { jurisdiction });
+            manualRecord.status = audited.status;
+            manualRecord.coverage_score = audited.coverage_score;
+            manualRecord.pd_status = audited.pd_status;
 
-            // Add to corpus
-            currentCorpus.unshift(audited);
+            currentCorpus.unshift(manualRecord);
             updateAggregateMetrics();
             renderTable();
-            selectWork(audited);
+            selectWork(manualRecord);
+            renderTableSelectionOnly(manualRecord);
 
-            // Scroll to inspector
-            document.querySelector('.workspace-split').scrollIntoView({ behavior: 'smooth' });
+            setStatus(
+                elements.formStatusMsg,
+                `Ficha agregada al inicio del repertorio (${audited.pd_status}; estado de traducción: ${audited.status}).`
+            );
+
+            const catalogSection = document.getElementById('catalogo');
+            if (catalogSection && typeof catalogSection.scrollIntoView === 'function') {
+                catalogSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         });
     }
 
-    /**
-     * Utility to download text/blob.
-     */
+    function setStatus(el, msg) {
+        if (el) el.textContent = msg;
+    }
+
     function downloadBlob(content, filename, contentType) {
         const blob = new Blob([content], { type: contentType });
         const url = URL.createObjectURL(blob);
@@ -421,20 +579,16 @@
         URL.revokeObjectURL(url);
     }
 
-    /**
-     * Basic HTML escaping.
-     */
     function escapeHtml(str) {
-        if (!str) return "";
+        if (str === null || str === undefined) return '';
         return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
     }
 
-    // Auto-init on DOMContentLoaded
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {

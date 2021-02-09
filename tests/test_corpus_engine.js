@@ -218,4 +218,57 @@ test('generateEditorialDossier: generates complete Markdown document with Domici
     assert(dossier.includes('Open Library'));
 });
 
+// 8. Full auditWork behavior (evidence count extraction, jurisdiction override, empty evidence honesty)
+test('auditWork: extracts real edition counts from evidence text and respects jurisdiction override', () => {
+    const euler = {
+        title: 'Elements of Algebra',
+        author: 'Leonhard Euler',
+        original_language: 'de',
+        estimated_year: 1765,
+        status: CorpusEngine.TranslationStatus.STRONG_NO_TRANSLATION_EVIDENCE,
+        coverage_score: 100,
+        pd_status: CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN,
+        evidences: [
+            { source: 'Open Library', query: 'Author+Title', result: 'Found 0 potential target language matches. Total 16 editions found.' },
+            { source: 'Internet Archive', query: 'Author+Title', result: 'Found 0 potential target language matches. Total 7 editions found.' }
+        ]
+    };
+    const auditedEuler = CorpusEngine.auditWork(euler, 'es');
+    assert.strictEqual(auditedEuler.obscurity.score, 37);
+    assert.strictEqual(auditedEuler.obscurity.label, CorpusEngine.ObscurityLabel.WELL_KNOWN);
+
+    const record1912 = {
+        title: 'Handwörterbuch der Naturwissenschaften',
+        author: 'various authors',
+        original_language: 'de',
+        estimated_year: 1912,
+        pd_status: CorpusEngine.PublicDomainStatus.UNCERTAIN,
+        evidences: [
+            { source: 'Open Library', query: 'Author+Title', result: 'Found 0 potential target language matches. Total 0 editions found.' },
+            { source: 'Internet Archive', query: 'Author+Title', result: 'Found 0 potential target language matches. Total 0 editions found.' }
+        ]
+    };
+    const auditedUs = CorpusEngine.auditWork(record1912, 'es', { jurisdiction: 'US', currentYear: 2026 });
+    assert.strictEqual(auditedUs.pd_status, CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN);
+    assert.strictEqual(auditedUs.obscurity.score, 100);
+    assert.strictEqual(auditedUs.obscurity.label, CorpusEngine.ObscurityLabel.EXTREMELY_OBSCURE);
+});
+
+test('auditWork: empty evidences yield INSUFFICIENT_EVIDENCE and UNKNOWN obscurity without fabrication', () => {
+    const manual = {
+        title: 'Mechanica sive motus scientia analytice exposita',
+        author: 'Leonhard Euler',
+        original_language: 'la',
+        estimated_year: 1736,
+        author_death_year: 1783,
+        evidences: []
+    };
+    const res = CorpusEngine.auditWork(manual, 'es', { jurisdiction: 'LIFE_70', currentYear: 2026 });
+    assert.strictEqual(res.status, CorpusEngine.TranslationStatus.INSUFFICIENT_EVIDENCE);
+    assert.strictEqual(res.coverage_score, 0);
+    assert.strictEqual(res.pd_status, CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN);
+    assert.strictEqual(res.obscurity.insufficientData, true);
+    assert.strictEqual(res.obscurity.score, null);
+});
+
 console.log(`\nAll ${passedTests}/${totalTests} engine tests passed successfully!`);

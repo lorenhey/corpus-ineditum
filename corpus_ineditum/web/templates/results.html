@@ -1,105 +1,236 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme-preference="system" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audit Result - CORPUS INEDITUM</title>
-    <style>
-        body {
-            font-family: "Georgia", serif;
-            background-color: #fdfbf7;
-            color: #2c2c2c;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 2rem;
-            line-height: 1.6;
-        }
-        h1, h2 {
-            font-weight: normal;
-        }
-        .header {
-            border-bottom: 2px solid #333;
-            padding-bottom: 1rem;
-            margin-bottom: 2rem;
-        }
-        .metadata {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 2rem;
-            font-size: 1.1rem;
-        }
-        .status-box {
-            border: 2px solid #444;
-            padding: 1.5rem;
-            text-align: center;
-            background: #fff;
-            margin-bottom: 2rem;
-            font-size: 1.2rem;
-        }
-        .status-NO_TRANSLATION_FOUND, .status-STRONG_NO_TRANSLATION_EVIDENCE {
-            color: #8b0000;
-            font-weight: bold;
-        }
-        .status-TRANSLATION_POSSIBLE {
-            color: #b8860b;
-        }
-        .evidence-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-            font-size: 0.95rem;
-        }
-        .evidence-table th, .evidence-table td {
-            border: 1px solid #ccc;
-            padding: 0.75rem;
-            text-align: left;
-        }
-        .evidence-table th {
-            background-color: #eee;
-        }
-        a { color: #333; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Result — CORPUS INEDITUM</title>
+  <script>
+    (function () {
+      var KEY = 'corpus-ineditum-theme';
+      var pref = 'system';
+      try {
+        var saved = localStorage.getItem(KEY);
+        if (saved === 'system' || saved === 'dark' || saved === 'light') pref = saved;
+      } catch (e) {}
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var root = document.documentElement;
+      root.dataset.themePreference = pref;
+      root.dataset.theme = pref === 'system' ? (dark ? 'dark' : 'light') : pref;
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --bg-subtle: #f4f4f4;
+      --fg: #000000;
+      --fg-muted: #4a4a4a;
+      --border: #c8c8c8;
+      --border-strong: #000000;
+      --inv-bg: #000000;
+      --inv-fg: #ffffff;
+      --font-serif: Georgia, "Palatino Linotype", "Times New Roman", Times, serif;
+      --font-mono: "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --bg-subtle: #111111;
+      --fg: #f2f2f2;
+      --fg-muted: #a6a6a6;
+      --border: #3a3a3a;
+      --border-strong: #f2f2f2;
+      --inv-bg: #ffffff;
+      --inv-fg: #000000;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      max-width: 900px;
+      padding: 1.5rem 1.25rem 2.5rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    a { color: var(--fg); text-underline-offset: 2px; }
+    code { font-family: var(--font-mono); }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .theme-wrap { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .theme-group { display: inline-flex; }
+    .theme-btn {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border-strong);
+      margin-left: -1px;
+      padding: 0.2rem 0.6rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .theme-btn:first-child { margin-left: 0; }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      font-weight: 700;
+    }
+    header {
+      border-top: 3px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 1rem 0;
+      margin-bottom: 1.25rem;
+    }
+    h1 { margin: 0; font-size: 1.6rem; font-style: italic; }
+    h2 { margin: 1.5rem 0 0.6rem; font-size: 1.2rem; border-bottom: 1px solid var(--border-strong); padding-bottom: 0.3rem; }
+    dl {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 0.4rem 1rem;
+      margin: 0 0 1.25rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    dt { font-weight: 700; color: var(--fg-muted); }
+    dd { margin: 0; }
+    .status-code {
+      display: inline-block;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      padding: 0.1rem 0.45rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .verdict {
+      margin: 0 0 1.25rem;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--border-strong);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-subtle);
+      border-bottom: 2px solid var(--border-strong);
+    }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-strong);
+      font-size: 0.88rem;
+      color: var(--fg-muted);
+    }
+    @media (max-width: 640px) {
+      dl { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-    <div class="header">
-        <h1>Audit: {{ work.canonical_title }}</h1>
-        <div><a href="/">&larr; New Audit</a></div>
+  <div class="top-bar">
+    <a href="/">&larr; New Audit</a>
+    <div class="theme-wrap">
+      <span>Tema:</span>
+      <div class="theme-group" role="group" aria-label="Tema visual">
+        <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Sistema</button>
+        <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
+        <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+      </div>
     </div>
-    
-    <div class="metadata">
-        <div><strong>Author:</strong> {{ work.author.name if work.author else 'Unknown' }}</div>
-        <div><strong>Target Language:</strong> {{ record.target_language }}</div>
-        <div><strong>Date:</strong> {{ record.audit_date.strftime('%Y-%m-%d') }}</div>
-    </div>
+  </div>
 
-    <div class="status-box">
-        <div>Translation Status</div>
-        <div class="status-{{ record.status.name }}">{{ record.status.value }}</div>
-    </div>
+  <header>
+    <h1>{{ work.canonical_title }}</h1>
+  </header>
 
-    <p><strong>Coverage Score:</strong> {{ "%.0f"|format(record.search_coverage_score) }}/100</p>
-    <p><strong>Public Domain Assessment:</strong> {{ record.public_domain_status.value }}</p>
-    <p><strong>Conclusion:</strong> {{ record.conclusion_notes }}</p>
+  <main>
+    <dl>
+      <dt>Author</dt>
+      <dd>{{ work.author.name if work.author else 'Unknown' }}</dd>
+
+      <dt>Target Language</dt>
+      <dd><code>{{ record.target_language }}</code></dd>
+
+      <dt>Audit Date</dt>
+      <dd><code>{{ record.audit_date.strftime('%Y-%m-%d') }}</code></dd>
+
+      <dt>Translation Status</dt>
+      <dd><span class="status-code">{{ record.status.value }}</span></dd>
+
+      <dt>Search Coverage</dt>
+      <dd><code>{{ "%.0f"|format(record.search_coverage_score) }}/100</code></dd>
+
+      <dt>Public Domain</dt>
+      <dd><span class="status-code">{{ record.public_domain_status.value }}</span></dd>
+    </dl>
+
+    <p class="verdict"><strong>Conclusion:</strong> {{ record.conclusion_notes }}</p>
 
     <h2>Evidence Log</h2>
-    <table class="evidence-table">
-        <thead>
-            <tr>
-                <th>Source</th>
-                <th>Query Type</th>
-                <th>Result</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for ev in record.evidences %}
-            <tr>
-                <td>{{ ev.source }}</td>
-                <td>{{ ev.query_type }}</td>
-                <td>{{ ev.result_summary }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Source</th>
+          <th scope="col">Query Type</th>
+          <th scope="col">Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in record.evidences %}
+        <tr>
+          <td>{{ ev.source }}</td>
+          <td><code>{{ ev.query_type }}</code></td>
+          <td>{{ ev.result_summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
     </table>
+  </main>
 
+  <footer>
+    <strong>Public Domain — CC0 1.0 Universal:</strong> original code and templates dedicated to the public domain under
+    <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a>
+    (<a href="https://github.com/lorenhey/corpus-ineditum/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>).
+    Third-party Python dependencies retain their respective licenses.
+  </footer>
+
+  <script>
+    (function () {
+      var KEY = 'corpus-ineditum-theme';
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      var btns = document.querySelectorAll('[data-theme-choice]');
+      function apply(pref, save) {
+        var resolved = pref === 'system' ? (mq && mq.matches ? 'dark' : 'light') : pref;
+        document.documentElement.dataset.themePreference = pref;
+        document.documentElement.dataset.theme = resolved;
+        if (save) { try { localStorage.setItem(KEY, pref); } catch (e) {} }
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.themeChoice === pref ? 'true' : 'false'); });
+      }
+      var initPref = document.documentElement.dataset.themePreference || 'system';
+      apply(initPref, false);
+      btns.forEach(function (b) { b.addEventListener('click', function () { apply(b.dataset.themeChoice, true); }); });
+      if (mq && mq.addEventListener) {
+        mq.addEventListener('change', function () {
+          if (document.documentElement.dataset.themePreference === 'system') apply('system', false);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

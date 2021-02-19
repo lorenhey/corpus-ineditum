@@ -1,3 +1,5 @@
+"""Modelos SQLModel para obras, autores, ediciones, traducciones y auditorías. / SQLModel schemas for works, authors, editions, translations, and audits."""
+
 from typing import List, Optional, Dict, Any
 from datetime import datetime, date
 from sqlmodel import SQLModel, Field, Relationship, JSON, Column

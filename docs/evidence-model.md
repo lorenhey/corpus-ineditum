@@ -1,10 +1,48 @@
-# Evidence Model
+# Modelo de evidencia / Evidence Model
+
+[Español](#español) · [English](#english)
+
+---
+
+## Español
+
+CORPUS INEDITUM utiliza un modelo explícito de evidencia en lugar de ocultar sus conclusiones detrás de un puntaje de probabilidad opaco.
+
+Cada auditoría produce una lista de registros `Evidence`.
+
+### Estructura de la evidencia
+
+Un registro de evidencia contiene:
+
+* `query_type`: estrategia utilizada (p. ej., `"Author+Title exact match"`, `"Authority ID search"`).
+* `source`: catálogo consultado (p. ej., `"Internet Archive"`, `"Open Library"`).
+* `search_parameters`: parámetros JSON exactos enviados a la fuente.
+* `result_summary`: resumen devuelto por la fuente (p. ej., `"Found 0 matches"`, `"Query failed with 503"`).
+* `found_candidates`: cantidad de elementos devueltos.
+
+### Estado de traducción
+
+En función de la evidencia acumulada, una auditoría alcanza alguna de las siguientes conclusiones:
+
+* `TRANSLATION_CONFIRMED`: existe prueba irrefutable de traducción.
+* `TRANSLATION_PROBABLE`: existen candidatos sólidos que requieren verificación manual.
+* `TRANSLATION_POSSIBLE`: existen candidatos difusos (p. ej., coincidencia de autor y año, pero título distinto).
+* `STRONG_NO_TRANSLATION_EVIDENCE`: se consultaron con éxito varios catálogos robustos y se obtuvieron cero candidatos.
+* `NO_TRANSLATION_FOUND`: las consultas básicas no arrojaron resultados, pero la cobertura fue baja.
+* `INSUFFICIENT_EVIDENCE`: las consultas fallaron (p. ej., API no disponibles).
+* `UNRESOLVED`: estado inicial antes de completar una auditoría.
+
+De este modo, toda conclusión de «sin traducción» queda siempre vinculada a las búsquedas concretas que no lograron hallarla.
+
+---
+
+## English
 
 CORPUS INEDITUM uses an explicit evidence model. It does not hide its conclusions behind a black-box probability score.
 
 Every audit produces a list of `Evidence` records.
 
-## Structure of Evidence
+### Structure of Evidence
 
 An evidence record contains:
 
@@ -14,7 +52,7 @@ An evidence record contains:
 * `result_summary`: What the source returned (e.g., "Found 0 matches", "Query failed with 503").
 * `found_candidates`: The number of items returned.
 
-## Translation Status
+### Translation Status
 
 Based on the accumulated evidence, an audit reaches one of the following conclusions:
 

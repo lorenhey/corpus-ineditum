@@ -1,3 +1,5 @@
+"""Conector bibliográfico y de autoridades para Wikidata (API y SPARQL). / Bibliographic and authority connector for Wikidata (API and SPARQL)."""
+
 from typing import List, Optional
 from .base import BibliographicSource
 from corpus_ineditum.core.models import Edition, Work, Author

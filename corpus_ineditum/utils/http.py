@@ -1,8 +1,10 @@
+"""Cliente HTTP con reintentos exponenciales para consultas a catálogos. / HTTP client with exponential backoff retries for catalog queries."""
+
 import httpx
 from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_exception_type
 
 def get_client() -> httpx.Client:
-    """Returns a standard HTTP client."""
+    """Devuelve un cliente HTTP estándar. / Returns a standard HTTP client."""
     return httpx.Client(
         timeout=httpx.Timeout(30.0),
         follow_redirects=True,
@@ -15,7 +17,7 @@ def get_client() -> httpx.Client:
     retry=retry_if_exception_type((httpx.RequestError, httpx.HTTPStatusError))
 )
 def fetch_url(url: str, params: dict = None) -> httpx.Response:
-    """Fetches a URL with retries."""
+    """Consulta una URL con reintentos exponenciales. / Fetches a URL with retries."""
     with get_client() as client:
         response = client.get(url, params=params)
         response.raise_for_status()

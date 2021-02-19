@@ -1,3 +1,5 @@
+"""Conector bibliográfico para la API abierta de Open Library. / Bibliographic connector for the Open Library API."""
+
 from typing import List, Optional, Dict, Any
 from .base import BibliographicSource
 from corpus_ineditum.core.models import Edition, Work, Author, WorkType
@@ -12,7 +14,7 @@ class OpenLibrary(BibliographicSource):
         return "Open Library"
 
     def search_editions(self, title: str, author: Optional[str] = None, language: Optional[str] = None) -> List[Edition]:
-        """Search Open Library for editions."""
+        """Busca ediciones en Open Library. / Search Open Library for editions."""
         params = {"title": title}
         if author:
             params["author"] = author

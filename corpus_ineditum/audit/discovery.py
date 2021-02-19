@@ -1,3 +1,5 @@
+"""Motor de descubrimiento de obras candidatas vía Wikidata SPARQL. / Candidate discovery engine via Wikidata SPARQL."""
+
 import logging
 from typing import List
 from corpus_ineditum.core.models import Work, Author, WorkType, ObscurityLabel, PublicDomainStatus
@@ -13,6 +15,7 @@ class DiscoveryEngine:
         
     def discover_candidates(self, source_language_code: str, target_language_code: str, limit: int = 10) -> List[Work]:
         """
+        Ejecuta el proceso de descubrimiento de obras sin traducción registrada.
         Runs a discovery process to find untranslated works.
         """
         logger.info(f"Starting discovery: {source_language_code} -> {target_language_code}")

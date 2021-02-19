@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme-preference="system">
+<html lang="es" data-theme-preference="system" data-lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Audit Result — CORPUS INEDITUM</title>
+  <title>Resultado de auditoría — CORPUS INEDITUM</title>
+  <meta name="description" content="Resultado de auditoría bibliográfica de traducciones. / Bibliographic translation audit result.">
   <script>
     (function () {
       var KEY = 'corpus-ineditum-theme';
@@ -77,6 +78,12 @@
       gap: 0.75rem;
       margin-bottom: 0.75rem;
       font-size: 0.9rem;
+    }
+    .top-controls {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 1.1rem;
     }
     .theme-wrap { display: inline-flex; align-items: center; gap: 0.5rem; }
     .theme-group { display: inline-flex; }
@@ -157,13 +164,22 @@
 </head>
 <body>
   <div class="top-bar">
-    <a href="/">&larr; New Audit</a>
-    <div class="theme-wrap">
-      <span>Tema:</span>
-      <div class="theme-group" role="group" aria-label="Tema visual">
-        <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Sistema</button>
-        <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
-        <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+    <a href="/" data-i18n="backLink">&larr; Nueva auditoría</a>
+    <div class="top-controls">
+      <div class="theme-wrap">
+        <span data-i18n="langLabel">Idioma:</span>
+        <div class="theme-group" role="group" aria-label="Idioma / Language">
+          <button type="button" class="theme-btn" data-lang-choice="es" aria-pressed="true">ES</button>
+          <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <div class="theme-wrap">
+        <span data-i18n="themeLabel">Tema:</span>
+        <div class="theme-group" role="group" aria-label="Tema visual" data-i18n-aria="themeAria">
+          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
+        </div>
       </div>
     </div>
   </div>
@@ -174,34 +190,34 @@
 
   <main>
     <dl>
-      <dt>Author</dt>
-      <dd>{{ work.author.name if work.author else 'Unknown' }}</dd>
+      <dt data-i18n="dtAuthor">Autor</dt>
+      <dd id="author-value">{{ work.author.name if work.author else 'Desconocido' }}</dd>
 
-      <dt>Target Language</dt>
+      <dt data-i18n="dtTargetLang">Lengua meta</dt>
       <dd><code>{{ record.target_language }}</code></dd>
 
-      <dt>Audit Date</dt>
+      <dt data-i18n="dtAuditDate">Fecha de auditoría</dt>
       <dd><code>{{ record.audit_date.strftime('%Y-%m-%d') }}</code></dd>
 
-      <dt>Translation Status</dt>
+      <dt data-i18n="dtStatus">Estado de traducción</dt>
       <dd><span class="status-code">{{ record.status.value }}</span></dd>
 
-      <dt>Search Coverage</dt>
+      <dt data-i18n="dtCoverage">Cobertura de búsqueda</dt>
       <dd><code>{{ "%.0f"|format(record.search_coverage_score) }}/100</code></dd>
 
-      <dt>Public Domain</dt>
+      <dt data-i18n="dtPd">Dominio público</dt>
       <dd><span class="status-code">{{ record.public_domain_status.value }}</span></dd>
     </dl>
 
-    <p class="verdict"><strong>Conclusion:</strong> {{ record.conclusion_notes }}</p>
+    <p class="verdict"><strong data-i18n="conclusionLabel">Conclusión:</strong> <span id="conclusion-text">{{ record.conclusion_notes }}</span></p>
 
-    <h2>Evidence Log</h2>
+    <h2 data-i18n="evidenceHeading">Registro de evidencias</h2>
     <table>
       <thead>
         <tr>
-          <th scope="col">Source</th>
-          <th scope="col">Query Type</th>
-          <th scope="col">Result</th>
+          <th scope="col" data-i18n="thSource">Fuente</th>
+          <th scope="col" data-i18n="thQueryType">Tipo de consulta</th>
+          <th scope="col" data-i18n="thResult">Resultado</th>
         </tr>
       </thead>
       <tbody>
@@ -216,33 +232,121 @@
     </table>
   </main>
 
-  <footer>
-    <strong>Public Domain — CC0 1.0 Universal:</strong> original code and templates dedicated to the public domain under
+  <footer data-i18n-html="footerHtml">
+    <strong>Dominio público — CC0 1.0 Universal:</strong> el código y las plantillas originales están dedicados al dominio público bajo
     <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a>
     (<a href="https://github.com/lorenhey/corpus-ineditum/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>).
-    Third-party Python dependencies retain their respective licenses.
+    Las dependencias externas de Python conservan sus licencias respectivas.
   </footer>
 
   <script>
     (function () {
-      var KEY = 'corpus-ineditum-theme';
+      var THEME_KEY = 'corpus-ineditum-theme';
+      var LANG_KEY = 'corpus-ineditum-lang';
       var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-      var btns = document.querySelectorAll('[data-theme-choice]');
-      function apply(pref, save) {
+      var themeBtns = document.querySelectorAll('[data-theme-choice]');
+      var langBtns = document.querySelectorAll('[data-lang-choice]');
+      var authorEl = document.getElementById('author-value');
+      var rawAuthor = authorEl ? authorEl.textContent.trim() : '';
+
+      var I18N = {
+        es: {
+          pageTitle: 'Resultado de auditoría — CORPUS INEDITUM',
+          backLink: '← Nueva auditoría',
+          langLabel: 'Idioma:',
+          themeLabel: 'Tema:',
+          themeAria: 'Tema visual',
+          themeSystem: 'Sistema',
+          themeDark: 'Oscuro',
+          themeLight: 'Claro',
+          dtAuthor: 'Autor',
+          dtTargetLang: 'Lengua meta',
+          dtAuditDate: 'Fecha de auditoría',
+          dtStatus: 'Estado de traducción',
+          dtCoverage: 'Cobertura de búsqueda',
+          dtPd: 'Dominio público',
+          conclusionLabel: 'Conclusión:',
+          evidenceHeading: 'Registro de evidencias',
+          thSource: 'Fuente',
+          thQueryType: 'Tipo de consulta',
+          thResult: 'Resultado',
+          unknownAuthor: 'Desconocido',
+          footerHtml: '<strong>Dominio público — CC0 1.0 Universal:</strong> el código y las plantillas originales están dedicados al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (<a href="https://github.com/lorenhey/corpus-ineditum/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>). Las dependencias externas de Python conservan sus licencias respectivas.'
+        },
+        en: {
+          pageTitle: 'Audit Result — CORPUS INEDITUM',
+          backLink: '← New Audit',
+          langLabel: 'Language:',
+          themeLabel: 'Theme:',
+          themeAria: 'Visual theme',
+          themeSystem: 'System',
+          themeDark: 'Dark',
+          themeLight: 'Light',
+          dtAuthor: 'Author',
+          dtTargetLang: 'Target Language',
+          dtAuditDate: 'Audit Date',
+          dtStatus: 'Translation Status',
+          dtCoverage: 'Search Coverage',
+          dtPd: 'Public Domain',
+          conclusionLabel: 'Conclusion:',
+          evidenceHeading: 'Evidence Log',
+          thSource: 'Source',
+          thQueryType: 'Query Type',
+          thResult: 'Result',
+          unknownAuthor: 'Unknown',
+          footerHtml: '<strong>Public Domain — CC0 1.0 Universal:</strong> original code and templates dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (<a href="https://github.com/lorenhey/corpus-ineditum/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>). Third-party Python dependencies retain their respective licenses.'
+        }
+      };
+
+      function applyTheme(pref, save) {
         var resolved = pref === 'system' ? (mq && mq.matches ? 'dark' : 'light') : pref;
         document.documentElement.dataset.themePreference = pref;
         document.documentElement.dataset.theme = resolved;
-        if (save) { try { localStorage.setItem(KEY, pref); } catch (e) {} }
-        btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.themeChoice === pref ? 'true' : 'false'); });
+        if (save) { try { localStorage.setItem(THEME_KEY, pref); } catch (e) {} }
+        themeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.themeChoice === pref ? 'true' : 'false'); });
       }
+
+      function applyLang(lang, save) {
+        var active = lang === 'en' ? 'en' : 'es';
+        var dict = I18N[active];
+        document.documentElement.lang = active;
+        document.documentElement.dataset.lang = active;
+        document.title = dict.pageTitle;
+        if (save) { try { localStorage.setItem(LANG_KEY, active); } catch (e) {} }
+        langBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.langChoice === active ? 'true' : 'false'); });
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-html');
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-aria');
+          if (dict[key] !== undefined) el.setAttribute('aria-label', dict[key]);
+        });
+        if (authorEl && (rawAuthor === 'Unknown' || rawAuthor === 'Desconocido' || rawAuthor === '')) {
+          authorEl.textContent = dict.unknownAuthor;
+        }
+      }
+
       var initPref = document.documentElement.dataset.themePreference || 'system';
-      apply(initPref, false);
-      btns.forEach(function (b) { b.addEventListener('click', function () { apply(b.dataset.themeChoice, true); }); });
+      applyTheme(initPref, false);
+      themeBtns.forEach(function (b) { b.addEventListener('click', function () { applyTheme(b.dataset.themeChoice, true); }); });
       if (mq && mq.addEventListener) {
         mq.addEventListener('change', function () {
-          if (document.documentElement.dataset.themePreference === 'system') apply('system', false);
+          if (document.documentElement.dataset.themePreference === 'system') applyTheme('system', false);
         });
       }
+
+      var savedLang = 'es';
+      try {
+        var stored = localStorage.getItem(LANG_KEY);
+        if (stored === 'en' || stored === 'es') savedLang = stored;
+      } catch (e) {}
+      applyLang(savedLang, false);
+      langBtns.forEach(function (b) { b.addEventListener('click', function () { applyLang(b.dataset.langChoice, true); }); });
     })();
   </script>
 </body>

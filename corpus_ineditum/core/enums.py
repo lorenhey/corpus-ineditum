@@ -1,3 +1,5 @@
+"""Enumeraciones de estado epistémico, dominio público y tipología bibliográfica. / Enumerations for epistemic status, public domain, and bibliographic typology."""
+
 from enum import Enum
 
 

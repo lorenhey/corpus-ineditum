@@ -1,0 +1,1 @@
+"""CORPUS INEDITUM — CLI y biblioteca en Python para auditoría bibliográfica de traducciones. / Python CLI and library for bibliographic translation audits."""

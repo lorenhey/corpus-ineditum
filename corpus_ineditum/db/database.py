@@ -1,3 +1,5 @@
+"""Configuración de base de datos SQLite y sesiones SQLModel. / SQLite database configuration and SQLModel session helpers."""
+
 from sqlmodel import SQLModel, create_engine, Session
 import os
 

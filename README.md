@@ -1,40 +1,91 @@
-# CORPUS INEDITUM
+# corpus-ineditum
 
-> Finding a translation is a bibliographic problem. Failing to find one is an epistemological problem.
+[Español](#español) · [English](#english)
 
-[![Deploy GitHub Pages](https://github.com/lorenhey/corpus-ineditum/actions/workflows/deploy.yml/badge.svg)](https://github.com/lorenhey/corpus-ineditum/actions/workflows/deploy.yml)
-[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
+---
 
-CORPUS INEDITUM is a reproducible bibliographic research instrument designed to locate, investigate, classify, and audit historical works that may never have crossed a language barrier.
+## Español
 
-**Static Catalog & Audit Fiche Explorer (GitHub Pages):** [https://lorenhey.github.io/corpus-ineditum/](https://lorenhey.github.io/corpus-ineditum/)
-*(Browse and filter `initial_corpus.jsonl`, import/export `.jsonl` audit batches, re-evaluate public domain heuristics across jurisdictions, inspect evidence logs, and export Markdown/JSON editorial dossiers; supports System / Dark / Light themes).*
+CLI y biblioteca en Python para consultar catálogos bibliográficos abiertos (Open Library, Internet Archive, Wikidata) con el fin de verificar si existen ediciones registradas de obras históricas en una lengua meta, junto con heurísticas básicas de dominio público.
 
-It exists to answer a question that libraries are structurally unequipped to handle: *What old books still exist exclusively in the language in which they were written?*
+### Componentes
 
-Libraries are very good at telling us what they contain. They are considerably worse at telling us what has never existed.
+- `corpus_ineditum/sources/` — Conectores de API para Wikidata (SPARQL), Open Library e Internet Archive.
+- `corpus_ineditum/audit/` — Búsqueda de traducciones en múltiples fuentes (`TranslationAuditor`) y descubrimiento de candidatos en Wikidata (`DiscoveryEngine`).
+- `corpus_ineditum/core/` — Esquemas SQLModel para obras, autores, ediciones, registros de auditoría y bitácoras de evidencia.
+- `corpus_ineditum/cli/` — Interfaz de línea de comandos con Typer (`audit`, `discover`).
+- `corpus_ineditum/web/` — Interfaz web local mínima con FastAPI.
+- `js/corpus-engine.js` — Módulo JavaScript independiente para filtrar lotes de auditoría en JSONL, evaluar reglas de dominio público (`LIFE_70`, `LIFE_80`, `US`) y exportar informes en Markdown.
+- `initial_corpus.jsonl` — Lote de salida con 50 obras en alemán verificadas en Open Library e Internet Archive en busca de registros en español (`es`).
 
-## The Problem with "Never Translated"
+### Instalación
 
-Proving that a translation exists is easy enough: you find the book, you point to it. Proving that a translation does *not* exist is where the trouble begins. 
+Requiere Python 3.10+.
 
-"Absence of evidence is not evidence of absence." A negative search result in a catalog only means that specific catalog, queried with a specific string, on a specific day, did not return a match. The translation might exist under a completely different title, as part of an anthology, or in an obscure provincial edition that was never digitized.
+```bash
+git clone https://github.com/lorenhey/corpus-ineditum.git
+cd corpus-ineditum
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# Linux / macOS:
+source venv/bin/activate
 
-Therefore, CORPUS INEDITUM does not traffic in absolute negative certainties. It produces **audits**. 
+pip install -e .
+```
 
-When it cannot find a translation, it tells you exactly where it looked, what it searched for, and what it found instead, yielding a conclusion like `STRONG_NO_TRANSLATION_EVIDENCE`.
+### Uso
 
-## Methodology & Features
+Auditar una obra individual en Open Library e Internet Archive:
 
-CORPUS INEDITUM operates under a canonical bibliographic model (Work → Expression → Edition → Digitalization).
+```bash
+corpus-ineditum audit "De rerum natura" --author "Lucretius" --target-language es
+```
 
-* **Entity Resolution:** Authors are normalized against authority files (Wikidata, VIAF) to prevent "Johann Müller" and "Johannes Müller" from splitting the bibliography.
-* **Title Variants:** Searches are conducted using exact titles, normalized titles, and fuzzy matching to catch retitled translations.
-* **Positive & Negative Evidence:** Every audit records exactly what was searched and what the result was. 
-* **Public Domain Assessment:** Basic heuristics to estimate if a work and its translation rights have entered the public domain.
-* **Discovery Mode:** Automatically harvests candidates from Wikidata (e.g., "German books published before 1900 with no known sitelinks to Spanish Wikipedia").
+Consultar Wikidata para obtener candidatos en una lengua de origen y ejecutar auditorías:
 
-## Installation
+```bash
+corpus-ineditum discover --source-language de --target-language es --limit 5
+```
+
+La salida de la CLI se muestra en español por defecto; puede cambiarse a inglés con `--lang en`.
+
+### Pruebas
+
+```bash
+pytest -v tests/
+node tests/test_corpus_engine.js
+```
+
+### Limitaciones
+
+- Los resultados reflejan únicamente lo indexado por las API consultadas (Open Library, Internet Archive, Wikidata) al momento de la consulta.
+- La ausencia de coincidencias en estos catálogos no demuestra que una traducción no exista; títulos alternativos, traducciones indirectas, traducciones parciales y catálogos no indexados quedan fuera de alcance.
+- Los dictámenes de dominio público son heurísticas básicas fundadas en el año de fallecimiento del autor o el año de publicación y no constituyen asesoramiento jurídico.
+
+### Licencia
+
+Dedicado al dominio público bajo [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (ver [`LICENSE`](LICENSE)).
+
+Las dependencias externas de Python listadas en `pyproject.toml` conservan sus propias licencias. Los registros bibliográficos en `initial_corpus.jsonl` y `data/corpus-dataset.js` provienen de consultas a Wikidata, Open Library e Internet Archive.
+
+---
+
+## English
+
+Python CLI and library for querying open bibliographic catalogs (Open Library, Internet Archive, Wikidata) to check whether historical works have recorded editions in a target language, along with basic public-domain heuristics.
+
+### Components
+
+- `corpus_ineditum/sources/` — API connectors for Wikidata (SPARQL), Open Library, and Internet Archive.
+- `corpus_ineditum/audit/` — Multi-source translation lookup (`TranslationAuditor`) and Wikidata candidate discovery (`DiscoveryEngine`).
+- `corpus_ineditum/core/` — SQLModel schemas for works, authors, editions, audit records, and evidence logs.
+- `corpus_ineditum/cli/` — Typer CLI (`audit`, `discover`).
+- `corpus_ineditum/web/` — Minimal local FastAPI interface.
+- `js/corpus-engine.js` — Standalone JavaScript module for filtering JSONL audit batches, evaluating public-domain rules (`LIFE_70`, `LIFE_80`, `US`), and exporting Markdown reports.
+- `initial_corpus.jsonl` — Batch output of 50 German-language works checked against Open Library and Internet Archive for Spanish (`es`) records.
+
+### Installation
 
 Requires Python 3.10+.
 
@@ -42,53 +93,45 @@ Requires Python 3.10+.
 git clone https://github.com/lorenhey/corpus-ineditum.git
 cd corpus-ineditum
 python -m venv venv
-# On Windows:
+# Windows:
 venv\Scripts\activate
-# On Unix:
+# Linux / macOS:
 source venv/bin/activate
 
 pip install -e .
 ```
 
-## Usage
+### Usage
 
-### Auditing a Known Work
-
-If you have a specific work in mind and want to audit its translation history into a target language (default is Spanish `es`):
+Audit a single work against Open Library and Internet Archive:
 
 ```bash
 corpus-ineditum audit "De rerum natura" --author "Lucretius" --target-language es
 ```
 
-### Discovery Mode
-
-To discover obscure, untranslated works automatically:
+Query Wikidata for candidates in a source language and run audits:
 
 ```bash
 corpus-ineditum discover --source-language de --target-language es --limit 5
 ```
 
-This will query Wikidata for works originally in German, resolve the authors, and run a translation audit against Open Library and the Internet Archive.
+CLI output defaults to Spanish (`--lang es`); pass `--lang en` for English output.
 
-## Limitations
+### Tests
 
-* **Catalog incompleteness:** We rely on APIs from Open Library, Internet Archive, Wikidata, etc. If a book isn't cataloged there, we can't find it.
-* **Intermediate translations:** A German book translated to French, and then from French to Spanish, often breaks metadata chains.
-* **Partial translations:** We currently struggle to detect if only three chapters of a book were translated in an obscure 19th-century journal.
-* **API Rate Limits:** Running massive batch discoveries will eventually hit rate limits. The tool implements backoff and caching to mitigate this.
+```bash
+pytest -v tests/
+node tests/test_corpus_engine.js
+```
 
-## Why build this?
+### Limitations
 
-A book can disappear without being lost. Sometimes all that is required is that nobody bother to translate it. This tool is built to find those books, pull their metadata, check if they are in the public domain, and present them for human review. It is an engine for editorial scouting and bibliographic archaeology.
+- Results only reflect what is indexed by the queried APIs (Open Library, Internet Archive, Wikidata) at query time.
+- No match in these catalogs does not prove that a translation does not exist; alternate titles, indirect translations, partial translations, and unindexed catalogs are not captured.
+- Public-domain outputs are basic heuristics based on author death year or publication year and are not legal advice.
 
-## License
+### License
 
-**Public Domain — CC0 1.0 Universal.**
+Dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (see [`LICENSE`](LICENSE)).
 
-To the extent possible under law, all original code, tests, documentation, and web assets in this repository are dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/). See [`LICENSE`](LICENSE) for the full legal text.
-
-### Scope and Third-Party Notice
-
-* **Original repository work:** Dedicated to the public domain (`CC0-1.0`). No third-party fonts, icon packs, CSS frameworks, or vendored JavaScript libraries are included in the web interface.
-* **External Python dependencies:** Packages declared in `pyproject.toml` and installed via `pip` (`httpx`, `pydantic`, `sqlmodel`, `typer`, `rich`, `fastapi`, `uvicorn`, `jinja2`, `tenacity`, `rapidfuzz`, `hishel`, `beautifulsoup4`, `SPARQLWrapper`, and development tools) remain subject to their respective original licenses.
-* **Bibliographic metadata:** Factual catalog records in `initial_corpus.jsonl` and `data/corpus-dataset.js` were compiled via automated queries against Wikidata (CC0), Open Library, and the Internet Archive.
+External Python dependencies listed in `pyproject.toml` retain their own licenses. Bibliographic records in `initial_corpus.jsonl` and `data/corpus-dataset.js` originate from Wikidata, Open Library, and Internet Archive queries.

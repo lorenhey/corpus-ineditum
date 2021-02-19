@@ -1,3 +1,5 @@
+"""Conector bibliográfico para la búsqueda avanzada de Internet Archive. / Bibliographic connector for Internet Archive advanced search."""
+
 from typing import List, Optional
 from .base import BibliographicSource
 from corpus_ineditum.core.models import Edition, Work, Author
@@ -12,7 +14,7 @@ class InternetArchive(BibliographicSource):
         return "Internet Archive"
 
     def search_editions(self, title: str, author: Optional[str] = None, language: Optional[str] = None) -> List[Edition]:
-        """Search Internet Archive."""
+        """Busca textos y ediciones en Internet Archive. / Search Internet Archive."""
         
         # Build Lucene query
         query_parts = [f'title:({title})']

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" data-theme-preference="system">
+<html lang="es" data-theme-preference="system" data-lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CORPUS INEDITUM — Repertorio y auditoría bibliográfica de traducciones</title>
-  <meta name="description" content="Instrumento reproducible de investigación bibliográfica para localizar, auditar y documentar obras históricas sin traducción registrada en una lengua meta.">
+  <meta name="description" content="Instrumento reproducible de investigación bibliográfica para localizar, auditar y documentar obras históricas sin traducción registrada en una lengua meta. / Reproducible bibliographic research tool for locating, auditing, and documenting historical works without recorded translations in a target language.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffffff' stroke='%23000000' stroke-width='4'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Georgia,serif' font-size='40' fill='%23000000'%3E%C2%A7%3C/text%3E%3C/svg%3E">
   <script>
     (function () {
@@ -29,132 +29,140 @@
 
   <div class="page-shell">
 
-    <nav class="utility-bar" aria-label="Navegación y apariencia">
+    <nav class="utility-bar" aria-label="Navegación y apariencia" data-i18n-aria="navAria">
       <div class="utility-links">
-        <a href="#catalogo">Catálogo</a>
+        <a href="#catalogo" data-i18n="navCatalog">Catálogo</a>
         <span aria-hidden="true">/</span>
-        <a href="#evaluador">Evaluador manual</a>
+        <a href="#evaluador" data-i18n="navEvaluator">Evaluador manual</a>
         <span aria-hidden="true">/</span>
-        <a href="#nota-metodologica">CLI y método</a>
+        <a href="#nota-metodologica" data-i18n="navMethod">CLI y método</a>
         <span aria-hidden="true">/</span>
-        <a href="https://github.com/lorenhey/corpus-ineditum" target="_blank" rel="noopener noreferrer">Repositorio GitHub</a>
+        <a href="https://github.com/lorenhey/corpus-ineditum" target="_blank" rel="noopener noreferrer" data-i18n="navGithub">Repositorio GitHub</a>
       </div>
 
-      <div class="theme-switcher" role="group" aria-label="Seleccionar tema visual">
-        <span class="theme-label">Tema:</span>
-        <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Sistema</button>
-        <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
-        <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+      <div class="utility-controls">
+        <div class="lang-switcher" role="group" aria-label="Idioma / Language">
+          <span class="theme-label" data-i18n="langLabel">Idioma:</span>
+          <button type="button" class="theme-btn" data-lang-choice="es" aria-pressed="true">ES</button>
+          <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="Seleccionar tema visual" data-i18n-aria="themeGroupAria">
+          <span class="theme-label" data-i18n="themeLabel">Tema:</span>
+          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
+        </div>
       </div>
     </nav>
 
     <header class="masthead">
       <div class="masthead-title-row">
         <h1>CORPUS INEDITUM</h1>
-        <span class="masthead-version">v2.0.0</span>
+        <span class="masthead-version">v1.1.0</span>
       </div>
-      <p class="masthead-subtitle">
+      <p class="masthead-subtitle" data-i18n="mastheadSubtitle">
         Repertorio de arqueología bibliográfica y auditoría de obras históricas sin traducción documentada.
       </p>
-      <p class="epistemic-statement">
+      <p class="epistemic-statement" data-i18n-html="epistemicStatement">
         <strong>Principio metodológico:</strong> la ausencia de registros en catálogos abiertos no constituye prueba absoluta de inexistencia; toda conclusión queda acotada a las fuentes efectivamente consultadas. En criterio editorial («Domicilio indeterminado»), <em>no se traducen traducciones</em>: todo cotejo debe partir de la lengua original.
       </p>
     </header>
 
-    <section class="summary-strip" aria-label="Resumen del corpus cargado">
+    <section class="summary-strip" aria-label="Resumen del corpus cargado" data-i18n-aria="summaryStripAria">
       <dl class="corpus-summary">
         <div class="summary-item">
-          <dt>Obras en repertorio</dt>
+          <dt data-i18n="metricTotalLabel">Obras en repertorio</dt>
           <dd id="metric-total-works">50</dd>
         </div>
         <div class="summary-item">
-          <dt>Evidencia negativa robusta</dt>
+          <dt data-i18n="metricStrongNegLabel">Evidencia negativa robusta</dt>
           <dd id="metric-strong-neg">100 %</dd>
         </div>
         <div class="summary-item">
-          <dt>Dominio público probable</dt>
+          <dt data-i18n="metricPdLabel">Dominio público probable</dt>
           <dd id="metric-pd-ratio">96 %</dd>
         </div>
         <div class="summary-item">
-          <dt>Cobertura media</dt>
+          <dt data-i18n="metricAvgCovLabel">Cobertura media</dt>
           <dd id="metric-avg-coverage">100 %</dd>
         </div>
       </dl>
 
       <div class="corpus-io-actions">
-        <label for="import-jsonl-input" class="control-btn file-trigger">Cargar JSONL…<input type="file" id="import-jsonl-input" accept=".jsonl,.txt,.json" class="sr-only"></label>
-        <button type="button" id="export-jsonl-btn" class="control-btn">Exportar JSONL</button>
+        <label for="import-jsonl-input" class="control-btn file-trigger"><span data-i18n="loadJsonlBtn">Cargar JSONL…</span><input type="file" id="import-jsonl-input" accept=".jsonl,.txt,.json" class="sr-only"></label>
+        <button type="button" id="export-jsonl-btn" class="control-btn" data-i18n="exportJsonlBtn">Exportar JSONL</button>
       </div>
       <p id="io-status-msg" class="inline-status" role="status" aria-live="polite"></p>
     </section>
 
     <main>
-      <section id="catalogo" class="catalog-layout" aria-label="Explorador y ficha de auditoría">
+      <section id="catalogo" class="catalog-layout" aria-label="Explorador y ficha de auditoría" data-i18n-aria="catalogLayoutAria">
 
         <!-- Columna izquierda: Índice del repertorio -->
         <div class="catalog-index">
           <div class="section-heading-row">
-            <h2>Índice del repertorio</h2>
+            <h2 data-i18n="indexHeading">Índice del repertorio</h2>
             <span class="count-label" id="filtered-count-label">Mostrando 50 de 50 obras</span>
           </div>
 
           <fieldset class="filter-fieldset">
-            <legend>Filtros</legend>
+            <legend data-i18n="filtersLegend">Filtros</legend>
 
             <div class="filter-search-row">
-              <label for="search-input">Buscar por título o autor</label>
-              <input type="search" id="search-input" placeholder="Ej. Euler, Luther, Bach, Hannover…" autocomplete="off">
+              <label for="search-input" data-i18n="searchLabel">Buscar por título o autor</label>
+              <input type="search" id="search-input" placeholder="Ej. Euler, Luther, Bach, Hannover…" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
             </div>
 
             <div class="filter-controls">
               <div class="filter-field">
-                <label for="filter-lang">Idioma original</label>
+                <label for="filter-lang" data-i18n="filterLangLabel">Idioma original</label>
                 <select id="filter-lang">
-                  <option value="ALL">Todos</option>
-                  <option value="de">Alemán (de)</option>
-                  <option value="la">Latín (la)</option>
-                  <option value="fr">Francés (fr)</option>
-                  <option value="it">Italiano (it)</option>
-                  <option value="en">Inglés (en)</option>
-                  <option value="grc">Griego antiguo (grc)</option>
+                  <option value="ALL" data-i18n="optAll">Todos</option>
+                  <option value="de" data-i18n="langDe">Alemán (de)</option>
+                  <option value="la" data-i18n="langLa">Latín (la)</option>
+                  <option value="fr" data-i18n="langFr">Francés (fr)</option>
+                  <option value="it" data-i18n="langIt">Italiano (it)</option>
+                  <option value="en" data-i18n="langEn">Inglés (en)</option>
+                  <option value="grc" data-i18n="langGrc">Griego antiguo (grc)</option>
                 </select>
               </div>
 
               <div class="filter-field">
-                <label for="filter-century">Siglo</label>
+                <label for="filter-century" data-i18n="filterCenturyLabel">Siglo</label>
                 <select id="filter-century">
-                  <option value="ALL">Todos</option>
-                  <option value="16">XVI (1501–1600)</option>
-                  <option value="17">XVII (1601–1700)</option>
-                  <option value="18">XVIII (1701–1800)</option>
-                  <option value="19">XIX (1801–1900)</option>
-                  <option value="20">XX (1901–2000)</option>
+                  <option value="ALL" data-i18n="optAll">Todos</option>
+                  <option value="16" data-i18n="cent16">XVI (1501–1600)</option>
+                  <option value="17" data-i18n="cent17">XVII (1601–1700)</option>
+                  <option value="18" data-i18n="cent18">XVIII (1701–1800)</option>
+                  <option value="19" data-i18n="cent19">XIX (1801–1900)</option>
+                  <option value="20" data-i18n="cent20">XX (1901–2000)</option>
                 </select>
               </div>
 
               <div class="filter-field">
-                <label for="filter-status">Estado epistémico</label>
+                <label for="filter-status" data-i18n="filterStatusLabel">Estado epistémico</label>
                 <select id="filter-status">
-                  <option value="ALL">Todos</option>
-                  <option value="STRONG_NO_TRANSLATION_EVIDENCE">Evidencia negativa robusta</option>
-                  <option value="TRANSLATION_POSSIBLE">Traducción posible</option>
-                  <option value="NO_TRANSLATION_FOUND">No hallado (baja cobertura)</option>
-                  <option value="INSUFFICIENT_EVIDENCE">Evidencia insuficiente</option>
+                  <option value="ALL" data-i18n="optAll">Todos</option>
+                  <option value="STRONG_NO_TRANSLATION_EVIDENCE" data-i18n="statusStrongNeg">Evidencia negativa robusta</option>
+                  <option value="TRANSLATION_POSSIBLE" data-i18n="statusPossible">Traducción posible</option>
+                  <option value="NO_TRANSLATION_FOUND" data-i18n="statusNotFound">No hallado (baja cobertura)</option>
+                  <option value="INSUFFICIENT_EVIDENCE" data-i18n="statusInsufficient">Evidencia insuficiente</option>
                 </select>
               </div>
 
               <div class="filter-field">
-                <label for="filter-pd">Dominio público</label>
+                <label for="filter-pd" data-i18n="filterPdLabel">Dominio público</label>
                 <select id="filter-pd">
-                  <option value="ALL">Todos</option>
-                  <option value="LIKELY_PUBLIC_DOMAIN">Probable</option>
-                  <option value="UNCERTAIN">Incierto</option>
-                  <option value="NOT_PUBLIC_DOMAIN">Protegido</option>
+                  <option value="ALL" data-i18n="optAll">Todos</option>
+                  <option value="LIKELY_PUBLIC_DOMAIN" data-i18n="pdLikely">Probable</option>
+                  <option value="UNCERTAIN" data-i18n="pdUncertain">Incierto</option>
+                  <option value="NOT_PUBLIC_DOMAIN" data-i18n="pdProtected">Protegido</option>
                 </select>
               </div>
 
               <div class="filter-field filter-reset-wrap">
-                <button type="button" id="reset-filters-btn" class="control-btn">Restablecer</button>
+                <button type="button" id="reset-filters-btn" class="control-btn" data-i18n="resetBtn">Restablecer</button>
               </div>
             </div>
           </fieldset>
@@ -163,11 +171,11 @@
             <table class="corpus-table">
               <thead>
                 <tr>
-                  <th scope="col" class="col-title">Título canónico</th>
-                  <th scope="col" class="col-author">Autor</th>
-                  <th scope="col" class="col-lang">Leng.</th>
-                  <th scope="col" class="col-year">Año</th>
-                  <th scope="col" class="col-pd">Dominio</th>
+                  <th scope="col" class="col-title" data-i18n="colTitle">Título canónico</th>
+                  <th scope="col" class="col-author" data-i18n="colAuthor">Autor</th>
+                  <th scope="col" class="col-lang" data-i18n="colLang">Leng.</th>
+                  <th scope="col" class="col-year" data-i18n="colYear">Año</th>
+                  <th scope="col" class="col-pd" data-i18n="colPd">Dominio</th>
                 </tr>
               </thead>
               <tbody id="corpus-table-body">
@@ -180,11 +188,11 @@
         <!-- Columna derecha: Ficha bibliográfica de auditoría -->
         <article class="audit-fiche" aria-live="polite">
           <div class="section-heading-row">
-            <h2>Ficha de auditoría</h2>
+            <h2 data-i18n="ficheHeading">Ficha de auditoría</h2>
             <span class="fiche-id" id="fiche-position-label">Registro 1</span>
           </div>
 
-          <div id="inspector-empty-state" class="empty-state" hidden>
+          <div id="inspector-empty-state" class="empty-state" data-i18n="inspectorEmpty" hidden>
             Seleccione una obra del índice para consultar su ficha bibliográfica y el registro de fuentes consultadas.
           </div>
 
@@ -192,39 +200,39 @@
             <h3 class="fiche-title" id="work-detail-title">—</h3>
 
             <dl class="fiche-meta">
-              <dt>Autor</dt>
+              <dt data-i18n="dtAuthor">Autor</dt>
               <dd id="work-detail-author">—</dd>
 
-              <dt>Lengua original</dt>
+              <dt data-i18n="dtOrigLang">Lengua original</dt>
               <dd id="work-detail-lang">—</dd>
 
-              <dt>Año estimado</dt>
+              <dt data-i18n="dtEstYear">Año estimado</dt>
               <dd id="work-detail-year">—</dd>
 
-              <dt>Lengua meta</dt>
+              <dt data-i18n="dtTargetLang">Lengua meta</dt>
               <dd id="work-detail-target-lang">es</dd>
 
-              <dt>Estado epistémico</dt>
+              <dt data-i18n="dtEpistemicStatus">Estado epistémico</dt>
               <dd><code class="status-code" id="work-detail-status">—</code></dd>
 
-              <dt>Cobertura de fuentes</dt>
+              <dt data-i18n="dtCoverage">Cobertura de fuentes</dt>
               <dd id="fiche-coverage-val">—</dd>
             </dl>
 
             <section class="fiche-block">
-              <h4>Dictamen</h4>
+              <h4 data-i18n="verdictHeading">Dictamen</h4>
               <p id="epistemic-certainty-note" class="fiche-verdict">—</p>
             </section>
 
             <section class="fiche-block">
-              <h4>Fuentes consultadas</h4>
+              <h4 data-i18n="sourcesHeading">Fuentes consultadas</h4>
               <div class="evidence-table-wrap">
                 <table class="evidence-table">
                   <thead>
                     <tr>
-                      <th scope="col">Catálogo</th>
-                      <th scope="col">Estrategia</th>
-                      <th scope="col">Resultado registrado</th>
+                      <th scope="col" data-i18n="evColCatalog">Catálogo</th>
+                      <th scope="col" data-i18n="evColStrategy">Estrategia</th>
+                      <th scope="col" data-i18n="evColResult">Resultado registrado</th>
                     </tr>
                   </thead>
                   <tbody id="evidence-table-body">
@@ -236,66 +244,66 @@
 
             <section class="fiche-block">
               <div class="subhead-with-control">
-                <h4>Propiedad intelectual y oscuridad bibliográfica</h4>
+                <h4 data-i18n="ipObscurityHeading">Propiedad intelectual y oscuridad bibliográfica</h4>
                 <label class="jurisdiction-inline" for="fiche-jurisdiction-select">
-                  Jurisdicción:
+                  <span data-i18n="jurisdictionInlineLabel">Jurisdicción:</span>
                   <select id="fiche-jurisdiction-select">
-                    <option value="LIFE_70" selected>Life + 70 (Berna / Arg. / UE)</option>
-                    <option value="LIFE_80">Life + 80 (España / Colombia)</option>
-                    <option value="US">EE.UU. (publicación &lt; 1929)</option>
+                    <option value="LIFE_70" selected data-i18n="jurLife70">Life + 70 (Berna / Arg. / UE)</option>
+                    <option value="LIFE_80" data-i18n="jurLife80">Life + 80 (España / Colombia)</option>
+                    <option value="US" data-i18n="jurUs">EE.UU. (publicación &lt; 1929)</option>
                   </select>
                 </label>
               </div>
 
               <dl class="fiche-meta">
-                <dt>Dominio público</dt>
+                <dt data-i18n="dtPd">Dominio público</dt>
                 <dd><code class="status-code" id="work-detail-pd">—</code></dd>
 
-                <dt>Regla aplicada</dt>
+                <dt data-i18n="dtRule">Regla aplicada</dt>
                 <dd id="pd-rule-text">—</dd>
 
-                <dt>Fundamentación</dt>
+                <dt data-i18n="dtRationale">Fundamentación</dt>
                 <dd id="pd-jurisdiction-text">—</dd>
 
-                <dt>Oscuridad estimada</dt>
+                <dt data-i18n="dtObscurity">Oscuridad estimada</dt>
                 <dd>
                   <span id="obscurity-summary">—</span>
                   <div class="muted-note" id="obscurity-desc"></div>
                 </dd>
               </dl>
-              <p class="legal-disclaimer">
+              <p class="legal-disclaimer" data-i18n="legalDisclaimer">
                 Evaluación heurística orientativa basada en los datos disponibles; no constituye asesoramiento jurídico.
               </p>
             </section>
 
             <section class="fiche-block">
-              <h4>Reproducción por línea de comandos</h4>
+              <h4 data-i18n="cliReproHeading">Reproducción por línea de comandos</h4>
               <pre class="cli-snippet"><code id="work-cli-command">corpus-ineditum audit "" --target-language es</code></pre>
             </section>
 
             <div class="dossier-actions">
-              <button type="button" id="copy-dossier-btn" class="control-btn">Copiar dossier (.md)</button>
-              <button type="button" id="download-dossier-btn" class="control-btn">Descargar dossier (.md)</button>
+              <button type="button" id="copy-dossier-btn" class="control-btn" data-i18n="copyDossierBtn">Copiar dossier (.md)</button>
+              <button type="button" id="download-dossier-btn" class="control-btn" data-i18n="downloadDossierBtn">Descargar dossier (.md)</button>
               <span id="copy-status-msg" class="inline-status" role="status" aria-live="polite"></span>
             </div>
 
             <div class="disclosures">
               <details class="fiche-disclosure">
-                <summary>Dossier editorial en Markdown</summary>
+                <summary data-i18n="disclosureMd">Dossier editorial en Markdown</summary>
                 <pre class="code-block" id="markdown-dossier-code"></pre>
               </details>
 
               <details class="fiche-disclosure">
-                <summary>Registro estructurado (JSON)</summary>
+                <summary data-i18n="disclosureJson">Registro estructurado (JSON)</summary>
                 <pre class="code-block" id="json-dossier-code"></pre>
               </details>
 
               <details class="fiche-disclosure">
-                <summary>Criterio de cotejo editorial (traducción directa)</summary>
+                <summary data-i18n="disclosureProtocol">Criterio de cotejo editorial (traducción directa)</summary>
                 <ol class="editorial-protocol">
-                  <li><strong>Traducción directa desde el original:</strong> no se admiten traducciones indirectas desde lenguas puente; la versión debe trabajarse sobre el texto en lengua original.</li>
-                  <li><strong>Localización de testigo fiable:</strong> recuperar digitalizaciones de edición príncipe o edición crítica en Internet Archive, MDZ, Gallica o fondos universitarios para verificar el aparato textual.</li>
-                  <li><strong>Verificación humana complementaria:</strong> contrastar catálogos nacionales no indexados por APIs abiertas (BNE, KVK, WorldCat, bibliotecas universitarias y hemerotecas) antes de declarar inédita una obra.</li>
+                  <li data-i18n-html="protocolItem1"><strong>Traducción directa desde el original:</strong> no se admiten traducciones indirectas desde lenguas puente; la versión debe trabajarse sobre el texto en lengua original.</li>
+                  <li data-i18n-html="protocolItem2"><strong>Localización de testigo fiable:</strong> recuperar digitalizaciones de edición príncipe o edición crítica en Internet Archive, MDZ, Gallica o fondos universitarios para verificar el aparato textual.</li>
+                  <li data-i18n-html="protocolItem3"><strong>Verificación humana complementaria:</strong> contrastar catálogos nacionales no indexados por APIs abiertas (BNE, KVK, WorldCat, bibliotecas universitarias y hemerotecas) antes de declarar inédita una obra.</li>
                 </ol>
               </details>
             </div>
@@ -304,72 +312,72 @@
       </section>
 
       <!-- Evaluador honesto de Dominio Público y alta de ficha manual (sin evidencias fabricadas) -->
-      <section id="evaluador" class="manual-evaluator" aria-label="Evaluador de dominio público y ficha manual">
+      <section id="evaluador" class="manual-evaluator" aria-label="Evaluador de dominio público y ficha manual" data-i18n-aria="evaluatorAria">
         <fieldset class="evaluator-fieldset">
-          <legend>Evaluador de dominio público y alta manual de ficha</legend>
-          <p class="evaluator-note">
+          <legend data-i18n="evaluatorLegend">Evaluador de dominio público y alta manual de ficha</legend>
+          <p class="evaluator-note" data-i18n-html="evaluatorNote">
             Esta interfaz estática funciona sin servidor y <strong>no consulta APIs de catálogos en vivo</strong>. El formulario calcula el dictamen heurístico de dominio público para la jurisdicción elegida y añade una ficha en sesión marcada explícitamente como <code>INSUFFICIENT_EVIDENCE</code> (cobertura 0&nbsp;%) junto con el comando de la CLI necesario para ejecutar la auditoría bibliográfica real.
           </p>
 
           <form id="custom-audit-form" novalidate>
             <div class="form-grid">
               <div class="form-field form-field-wide">
-                <label for="custom-title-input">Título original de la obra *</label>
-                <input type="text" id="custom-title-input" placeholder="Ej. Mechanica sive motus scientia analytice exposita" required>
+                <label for="custom-title-input" data-i18n="formTitleLabel">Título original de la obra *</label>
+                <input type="text" id="custom-title-input" placeholder="Ej. Mechanica sive motus scientia analytice exposita" data-i18n-placeholder="formTitlePlaceholder" required>
               </div>
 
               <div class="form-field">
-                <label for="custom-author-input">Autor</label>
-                <input type="text" id="custom-author-input" placeholder="Ej. Leonhard Euler">
+                <label for="custom-author-input" data-i18n="formAuthorLabel">Autor</label>
+                <input type="text" id="custom-author-input" placeholder="Ej. Leonhard Euler" data-i18n-placeholder="formAuthorPlaceholder">
               </div>
 
               <div class="form-field">
-                <label for="custom-death-year-input">Año de fallecimiento del autor</label>
-                <input type="number" id="custom-death-year-input" placeholder="Ej. 1783" step="1">
+                <label for="custom-death-year-input" data-i18n="formDeathYearLabel">Año de fallecimiento del autor</label>
+                <input type="number" id="custom-death-year-input" placeholder="Ej. 1783" data-i18n-placeholder="formDeathYearPlaceholder" step="1">
               </div>
 
               <div class="form-field">
-                <label for="custom-pub-year-input">Año estimado de publicación</label>
-                <input type="number" id="custom-pub-year-input" placeholder="Ej. 1736" step="1">
+                <label for="custom-pub-year-input" data-i18n="formPubYearLabel">Año estimado de publicación</label>
+                <input type="number" id="custom-pub-year-input" placeholder="Ej. 1736" data-i18n-placeholder="formPubYearPlaceholder" step="1">
               </div>
 
               <div class="form-field">
-                <label for="custom-original-lang-input">Idioma original</label>
+                <label for="custom-original-lang-input" data-i18n="formOrigLangLabel">Idioma original</label>
                 <select id="custom-original-lang-input">
-                  <option value="la">Latín (la)</option>
-                  <option value="de">Alemán (de)</option>
-                  <option value="fr">Francés (fr)</option>
-                  <option value="it">Italiano (it)</option>
-                  <option value="grc">Griego antiguo (grc)</option>
-                  <option value="en">Inglés (en)</option>
-                  <option value="nl">Neerlandés (nl)</option>
-                  <option value="ru">Ruso (ru)</option>
+                  <option value="la" data-i18n="langLa">Latín (la)</option>
+                  <option value="de" data-i18n="langDe">Alemán (de)</option>
+                  <option value="fr" data-i18n="langFr">Francés (fr)</option>
+                  <option value="it" data-i18n="langIt">Italiano (it)</option>
+                  <option value="grc" data-i18n="langGrc">Griego antiguo (grc)</option>
+                  <option value="en" data-i18n="langEn">Inglés (en)</option>
+                  <option value="nl" data-i18n="langNl">Neerlandés (nl)</option>
+                  <option value="ru" data-i18n="langRu">Ruso (ru)</option>
                 </select>
               </div>
 
               <div class="form-field">
-                <label for="custom-target-lang-input">Lengua meta a auditar</label>
+                <label for="custom-target-lang-input" data-i18n="formTargetLangLabel">Lengua meta a auditar</label>
                 <select id="custom-target-lang-input">
-                  <option value="es" selected>Español (es)</option>
-                  <option value="pt">Portugués (pt)</option>
-                  <option value="it">Italiano (it)</option>
-                  <option value="fr">Francés (fr)</option>
-                  <option value="en">Inglés (en)</option>
+                  <option value="es" selected data-i18n="langEs">Español (es)</option>
+                  <option value="pt" data-i18n="langPt">Portugués (pt)</option>
+                  <option value="it" data-i18n="langIt">Italiano (it)</option>
+                  <option value="fr" data-i18n="langFr">Francés (fr)</option>
+                  <option value="en" data-i18n="langEn">Inglés (en)</option>
                 </select>
               </div>
 
               <div class="form-field form-field-wide">
-                <label for="custom-jurisdiction-select">Jurisdicción de derechos</label>
+                <label for="custom-jurisdiction-select" data-i18n="formJurisdictionLabel">Jurisdicción de derechos</label>
                 <select id="custom-jurisdiction-select">
-                  <option value="LIFE_70" selected>Life + 70 (Berna / Arg. / UE)</option>
-                  <option value="LIFE_80">Life + 80 (España / Colombia)</option>
-                  <option value="US">EE.UU. (publicación &lt; 1929)</option>
+                  <option value="LIFE_70" selected data-i18n="jurLife70">Life + 70 (Berna / Arg. / UE)</option>
+                  <option value="LIFE_80" data-i18n="jurLife80">Life + 80 (España / Colombia)</option>
+                  <option value="US" data-i18n="jurUs">EE.UU. (publicación &lt; 1929)</option>
                 </select>
               </div>
             </div>
 
             <div class="form-actions">
-              <button type="submit" id="custom-run-audit-btn" class="control-btn control-btn-strong">Evaluar dominio público y crear ficha</button>
+              <button type="submit" id="custom-run-audit-btn" class="control-btn control-btn-strong" data-i18n="formSubmitBtn">Evaluar dominio público y crear ficha</button>
               <span id="form-status-msg" class="inline-status" role="status" aria-live="polite"></span>
             </div>
           </form>
@@ -377,14 +385,14 @@
       </section>
 
       <!-- Referencia técnica concisa -->
-      <section id="nota-metodologica" class="method-note" aria-label="Uso de la herramienta en línea de comandos">
-        <h2>Auditoría en vivo mediante la CLI en Python</h2>
-        <p>
+      <section id="nota-metodologica" class="method-note" aria-label="Uso de la herramienta en línea de comandos" data-i18n-aria="methodAria">
+        <h2 data-i18n="methodHeading">Auditoría en vivo mediante la CLI en Python</h2>
+        <p data-i18n-html="methodBody">
           El corpus inicial cargado en esta página (50 registros en <code>initial_corpus.jsonl</code>) se generó consultando Wikidata, Open Library e Internet Archive desde el paquete Python del repositorio. Para ejecutar nuevas búsquedas en catálogos reales e importar el archivo <code>.jsonl</code> resultante en este repertorio:
         </p>
         <pre class="code-block"><code>corpus-ineditum audit "De rerum natura" --author "Lucretius" --target-language es
 corpus-ineditum discover --source-language de --target-language es --limit 10</code></pre>
-        <p class="method-links">
+        <p class="method-links" data-i18n-html="methodLinks">
           Documentación del proyecto:
           <a href="https://github.com/lorenhey/corpus-ineditum/blob/master/docs/methodology.md" target="_blank" rel="noopener noreferrer">Metodología</a> ·
           <a href="https://github.com/lorenhey/corpus-ineditum/blob/master/docs/evidence-model.md" target="_blank" rel="noopener noreferrer">Modelo de evidencia</a> ·
@@ -396,10 +404,10 @@ corpus-ineditum discover --source-language de --target-language es --limit 10</c
 
     <footer class="site-footer">
       <p>
-        <strong>CORPUS INEDITUM</strong> (v2.0.0) — Instrumento de investigación y arqueología bibliográfica.
+        <strong>CORPUS INEDITUM</strong> (v2.0.0) — <span data-i18n="footerTagline">Instrumento de investigación y arqueología bibliográfica.</span>
       </p>
-      <p>
-        <strong>Public Domain — CC0 1.0 Universal:</strong> el código, la documentación y esta interfaz originales de CORPUS INEDITUM están dedicados al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (ver <a href="LICENSE">LICENSE</a>). Las dependencias externas de Python conservan sus licencias originales; los metadatos bibliográficos fácticos del corpus proceden de Wikidata, Open Library e Internet Archive.
+      <p data-i18n-html="footerLicense">
+        <strong>Dominio público — CC0 1.0 Universal:</strong> el código, la documentación y esta interfaz originales de CORPUS INEDITUM están dedicados al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (ver <a href="LICENSE">LICENSE</a>). Las dependencias externas de Python conservan sus licencias originales; los metadatos bibliográficos fácticos del corpus proceden de Wikidata, Open Library e Internet Archive.
       </p>
     </footer>
 

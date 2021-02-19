@@ -30,11 +30,11 @@ test('assessPublicDomain: author deceased > 70 years should be LIKELY_PUBLIC_DOM
     const res = CorpusEngine.assessPublicDomain({
         authorDeathYear: 1783, // Leonhard Euler
         publicationYear: 1765,
-        currentYear: 2026,
+        currentYear: 2022,
         jurisdiction: 'LIFE_70'
     });
     assert.strictEqual(res.status, CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN);
-    assert.strictEqual(res.pmaYears, 243);
+    assert.strictEqual(res.pmaYears, 239);
     assert(res.ruleApplied.includes('Life + 70'));
 });
 
@@ -42,18 +42,18 @@ test('assessPublicDomain: recent death (< 70 years) should be NOT_PUBLIC_DOMAIN'
     const res = CorpusEngine.assessPublicDomain({
         authorDeathYear: 1980,
         publicationYear: 1950,
-        currentYear: 2026,
+        currentYear: 2022,
         jurisdiction: 'LIFE_70'
     });
     assert.strictEqual(res.status, CorpusEngine.PublicDomainStatus.NOT_PUBLIC_DOMAIN);
-    assert.strictEqual(res.pmaYears, 46);
+    assert.strictEqual(res.pmaYears, 42);
 });
 
 test('assessPublicDomain: publication > 120 years fallback when death year unknown', () => {
     const res = CorpusEngine.assessPublicDomain({
         authorDeathYear: null,
         publicationYear: 1850,
-        currentYear: 2026
+        currentYear: 2022
     });
     assert.strictEqual(res.status, CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN);
     assert(res.ruleApplied.includes('120 años'));
@@ -63,7 +63,7 @@ test('assessPublicDomain: US jurisdiction pre-1929 rule', () => {
     const res = CorpusEngine.assessPublicDomain({
         authorDeathYear: 1960, // would fail life+70 in US
         publicationYear: 1920,
-        currentYear: 2026,
+        currentYear: 2022,
         jurisdiction: 'US'
     });
     assert.strictEqual(res.status, CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN);
@@ -248,7 +248,7 @@ test('auditWork: extracts real edition counts from evidence text and respects ju
             { source: 'Internet Archive', query: 'Author+Title', result: 'Found 0 potential target language matches. Total 0 editions found.' }
         ]
     };
-    const auditedUs = CorpusEngine.auditWork(record1912, 'es', { jurisdiction: 'US', currentYear: 2026 });
+    const auditedUs = CorpusEngine.auditWork(record1912, 'es', { jurisdiction: 'US', currentYear: 2022 });
     assert.strictEqual(auditedUs.pd_status, CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN);
     assert.strictEqual(auditedUs.obscurity.score, 100);
     assert.strictEqual(auditedUs.obscurity.label, CorpusEngine.ObscurityLabel.EXTREMELY_OBSCURE);
@@ -263,7 +263,7 @@ test('auditWork: empty evidences yield INSUFFICIENT_EVIDENCE and UNKNOWN obscuri
         author_death_year: 1783,
         evidences: []
     };
-    const res = CorpusEngine.auditWork(manual, 'es', { jurisdiction: 'LIFE_70', currentYear: 2026 });
+    const res = CorpusEngine.auditWork(manual, 'es', { jurisdiction: 'LIFE_70', currentYear: 2022 });
     assert.strictEqual(res.status, CorpusEngine.TranslationStatus.INSUFFICIENT_EVIDENCE);
     assert.strictEqual(res.coverage_score, 0);
     assert.strictEqual(res.pd_status, CorpusEngine.PublicDomainStatus.LIKELY_PUBLIC_DOMAIN);

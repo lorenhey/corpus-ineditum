@@ -1,3 +1,5 @@
+"""Auditor multifuente de traducciones y heurística de dominio público. / Multi-source translation auditor and public-domain heuristic."""
+
 from typing import List, Dict, Optional, Tuple
 from datetime import datetime
 import logging
@@ -21,6 +23,7 @@ class TranslationAuditor:
         
     def audit_work(self, work: Work, target_language: str) -> AuditRecord:
         """
+        Ejecuta una auditoría de traducción para una obra y lengua meta dadas.
         Executes a translation audit for a given work and target language.
         """
         logger.info(f"Starting audit for '{work.canonical_title}' -> {target_language}")
@@ -95,7 +98,7 @@ class TranslationAuditor:
         return audit
         
     def _assess_public_domain(self, work: Work) -> PublicDomainStatus:
-        """Basic heuristic for PD: author died > 70 years ago, or published > 100 years ago."""
+        """Heurística básica de dominio público (vida + 70 años o publicación > 120 años). / Basic heuristic for PD: author died > 70 years ago, or published > 120 years ago."""
         current_year = datetime.now().year
         
         if work.author and work.author.death_year:

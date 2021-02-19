@@ -1,6 +1,7 @@
-/* CORPUS INEDITUM — Repertorio bibliográfico y ficha de auditoría
- * Paleta estricta blanco/negro clásicos (claro y oscuro) con soporte Sistema/Oscuro/Claro.
- * Tipografía de sistema sin CDN externos.
+/* CORPUS INEDITUM — Repertorio bibliográfico y ficha de auditoría / Bibliographic repertoire and audit fiche
+ * Paleta estricta blanco/negro clásicos (claro y oscuro) con soporte Sistema/Oscuro/Claro y conmutador ES/EN.
+ * Classic black/white palette (light & dark) with System/Dark/Light theme and ES/EN switch.
+ * Tipografía de sistema sin CDN externos / System typography with zero external CDNs.
  */
 
 :root {
@@ -152,6 +153,14 @@ pre {
   color: var(--fg-muted);
 }
 
+.utility-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+}
+
+.lang-switcher,
 .theme-switcher {
   display: inline-flex;
   align-items: center;

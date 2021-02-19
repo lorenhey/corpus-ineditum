@@ -1,16 +1,11 @@
 /**
- * CORPUS INEDITUM - Bibliographic Archaeology & Translation Audit Engine
- * v2.0.0
- * 
- * Epistemic engine for discovering, auditing, and ranking historical works 
- * that have never crossed into a target language (especially Spanish 'es').
- * 
- * Implements:
- *  - Epistemic evidence ladder (absence of catalog records != proof of non-existence)
- *  - Public Domain assessment across international jurisdictions (Life+70, Life+80, US 1928)
- *  - Obscurity heuristics and catalog coverage scoring
- *  - Canonical FRBR (Work -> Expression -> Manifestation) bibliographic lineage
- *  - Editorial dossier generation for independent presses (Domicilio indeterminado)
+ * CORPUS INEDITUM — Motor de arqueología bibliográfica y auditoría de traducciones
+ * CORPUS INEDITUM — Bibliographic Archaeology & Translation Audit Engine
+ * v1.1.0
+ *
+ * Motor epistémico para localizar, auditar y clasificar obras históricas sin traducción registrada
+ * en una lengua meta (en particular español 'es'). / Epistemic engine for discovering, auditing,
+ * and ranking historical works that have never crossed into a target language (especially 'es').
  */
 
 (function (root, factory) {
@@ -60,6 +55,24 @@
         ru: "Ruso (Русский)"
     };
 
+    const LanguageNamesEn = {
+        de: "German (Deutsch)",
+        la: "Latin (Latina)",
+        fr: "French (Français)",
+        it: "Italian (Italiano)",
+        en: "English (English)",
+        grc: "Ancient Greek (Ἑλληνική)",
+        es: "Spanish (Español)",
+        pt: "Portuguese (Português)",
+        nl: "Dutch (Nederlands)",
+        ru: "Russian (Русский)"
+    };
+
+    function getLanguageName(code, lang = "es") {
+        const map = lang === "en" ? LanguageNamesEn : LanguageNames;
+        return map[code] || code;
+    }
+
     /**
      * Assesses Public Domain status based on author death year and publication year.
      * 
@@ -70,7 +83,8 @@
      * @param {string} [options.jurisdiction="LIFE_70"] - LIFE_70 (EU/Arg), LIFE_80 (ES/CO), US (pre-1929)
      * @returns {Object} { status, pmaYears, yearsSincePublication, ruleApplied, explanation }
      */
-    function assessPublicDomain({ authorDeathYear, publicationYear, currentYear, jurisdiction = "LIFE_70" }) {
+    function assessPublicDomain({ authorDeathYear, publicationYear, currentYear, jurisdiction = "LIFE_70", lang = "es" }) {
+        const isEn = lang === "en";
         const yearNow = currentYear || new Date().getFullYear();
         let pma = null;
         let yearsSincePub = null;
@@ -90,7 +104,9 @@
                     pmaYears: pma,
                     yearsSincePublication: yearsSincePub,
                     ruleApplied: "US Copyright (Published < 1929)",
-                    explanation: `Publicado en ${publicationYear} (< 1929), ingresó al dominio público federal en EE.UU.`
+                    explanation: isEn
+                        ? `Published in ${publicationYear} (< 1929); entered the U.S. federal public domain.`
+                        : `Publicado en ${publicationYear} (< 1929), ingresó al dominio público federal en EE.UU.`
                 };
             }
             if (pma !== null && pma > 70) {
@@ -99,7 +115,9 @@
                     pmaYears: pma,
                     yearsSincePublication: yearsSincePub,
                     ruleApplied: "US Life + 70",
-                    explanation: `Autor fallecido hace ${pma} años (> 70 años pma).`
+                    explanation: isEn
+                        ? `Author died ${pma} years ago (> 70 years post mortem auctoris).`
+                        : `Autor fallecido hace ${pma} años (> 70 años pma).`
                 };
             }
         }
@@ -112,8 +130,10 @@
                         status: PublicDomainStatus.LIKELY_PUBLIC_DOMAIN,
                         pmaYears: pma,
                         yearsSincePublication: yearsSincePub,
-                        ruleApplied: "Life + 80 (España / Colombia)",
-                        explanation: `Autor fallecido hace ${pma} años (> 80 años post mortem auctoris).`
+                        ruleApplied: isEn ? "Life + 80 (Spain / Colombia)" : "Life + 80 (España / Colombia)",
+                        explanation: isEn
+                            ? `Author died ${pma} years ago (> 80 years post mortem auctoris).`
+                            : `Autor fallecido hace ${pma} años (> 80 años post mortem auctoris).`
                     };
                 } else if (pma >= 0) {
                     return {
@@ -121,7 +141,9 @@
                         pmaYears: pma,
                         yearsSincePublication: yearsSincePub,
                         ruleApplied: "Life + 80",
-                        explanation: `Autor fallecido hace ${pma} años; aún protegido por la regla de 80 años.`
+                        explanation: isEn
+                            ? `Author died ${pma} years ago; still protected under the 80-year term.`
+                            : `Autor fallecido hace ${pma} años; aún protegido por la regla de 80 años.`
                     };
                 }
             }
@@ -134,8 +156,10 @@
                     status: PublicDomainStatus.LIKELY_PUBLIC_DOMAIN,
                     pmaYears: pma,
                     yearsSincePublication: yearsSincePub,
-                    ruleApplied: "Life + 70 (Berna / Argentina / UE)",
-                    explanation: `Autor fallecido hace ${pma} años (> 70 años post mortem). En dominio público estándar.`
+                    ruleApplied: isEn ? "Life + 70 (Berne / Argentina / EU)" : "Life + 70 (Berna / Argentina / UE)",
+                    explanation: isEn
+                        ? `Author died ${pma} years ago (> 70 years post mortem). Under standard public domain.`
+                        : `Autor fallecido hace ${pma} años (> 70 años post mortem). En dominio público estándar.`
                 };
             } else if (pma >= 0) {
                 return {
@@ -143,7 +167,9 @@
                     pmaYears: pma,
                     yearsSincePublication: yearsSincePub,
                     ruleApplied: "Life + 70",
-                    explanation: `Autor fallecido hace ${pma} años. Los derechos patrimoniales expiran a los 70 años p.m.a.`
+                    explanation: isEn
+                        ? `Author died ${pma} years ago. Economic rights expire 70 years post mortem auctoris.`
+                        : `Autor fallecido hace ${pma} años. Los derechos patrimoniales expiran a los 70 años p.m.a.`
                 };
             }
         }
@@ -155,8 +181,10 @@
                     status: PublicDomainStatus.LIKELY_PUBLIC_DOMAIN,
                     pmaYears: null,
                     yearsSincePublication: yearsSincePub,
-                    ruleApplied: "Publicación > 120 años (Heurística)",
-                    explanation: `Publicado hace ${yearsSincePub} años. Con alta certidumbre en dominio público por presunción de vida biológica.`
+                    ruleApplied: isEn ? "Publication > 120 years (Heuristic)" : "Publicación > 120 años (Heurística)",
+                    explanation: isEn
+                        ? `Published ${yearsSincePub} years ago. High certainty of public domain by biological lifespan heuristic.`
+                        : `Publicado hace ${yearsSincePub} años. Con alta certidumbre en dominio público por presunción de vida biológica.`
                 };
             }
             if (yearsSincePub < 70) {
@@ -164,8 +192,10 @@
                     status: PublicDomainStatus.NOT_PUBLIC_DOMAIN,
                     pmaYears: null,
                     yearsSincePublication: yearsSincePub,
-                    ruleApplied: "Publicación < 70 años",
-                    explanation: `Publicado hace solo ${yearsSincePub} años. Probablemente protegido bajo derechos vigentes.`
+                    ruleApplied: isEn ? "Publication < 70 years" : "Publicación < 70 años",
+                    explanation: isEn
+                        ? `Published only ${yearsSincePub} years ago. Likely still protected under active copyright.`
+                        : `Publicado hace solo ${yearsSincePub} años. Probablemente protegido bajo derechos vigentes.`
                 };
             }
         }
@@ -174,8 +204,10 @@
             status: PublicDomainStatus.UNCERTAIN,
             pmaYears: pma,
             yearsSincePublication: yearsSincePub,
-            ruleApplied: "Datos insuficientes",
-            explanation: "No se dispone de año de muerte ni de fecha fehaciente de primera publicación."
+            ruleApplied: isEn ? "Insufficient data" : "Datos insuficientes",
+            explanation: isEn
+                ? "Neither author death year nor a reliable first publication year is available."
+                : "No se dispone de año de muerte ni de fecha fehaciente de primera publicación."
         };
     }
 
@@ -233,7 +265,8 @@
      * @param {number} [metrics.holdingsCount=0]
      * @returns {Object} { score, label, description }
      */
-    function calculateObscurityScore({ editionsCount = 0, digitalizationsCount = 0, sitelinksCount = 0, holdingsCount = 0 }) {
+    function calculateObscurityScore({ editionsCount = 0, digitalizationsCount = 0, sitelinksCount = 0, holdingsCount = 0, lang = "es" }) {
+        const isEn = lang === "en";
         // High editions/scans/sitelinks => LOW obscurity (well known).
         // Low editions/scans/sitelinks => HIGH obscurity (hidden gem).
         let visibility = 0;
@@ -254,20 +287,30 @@
         const score = Math.max(0, Math.min(100, Math.round(100 - visibility)));
 
         let label = ObscurityLabel.MODERATE;
-        let description = "Obra con visibilidad académica o bibliográfica media.";
+        let description = isEn
+            ? "Work with moderate academic or bibliographic visibility."
+            : "Obra con visibilidad académica o bibliográfica media.";
 
         if (score >= 85) {
             label = ObscurityLabel.EXTREMELY_OBSCURE;
-            description = "Prácticamente inhallable en fondos contemporáneos; testigo bibliográfico singular.";
+            description = isEn
+                ? "Virtually absent from contemporary holdings; singular bibliographic witness."
+                : "Prácticamente inhallable en fondos contemporáneos; testigo bibliográfico singular.";
         } else if (score >= 65) {
             label = ObscurityLabel.OBSCURE;
-            description = "Pocos ejemplares o ediciones sobrevivientes; escasa presencia digital.";
+            description = isEn
+                ? "Few surviving copies or editions; scarce digital presence."
+                : "Pocos ejemplares o ediciones sobrevivientes; escasa presencia digital.";
         } else if (score <= 25) {
             label = ObscurityLabel.CANONICAL;
-            description = "Texto clásico de amplia circulación en su idioma de origen; profusamente editado.";
+            description = isEn
+                ? "Widely circulated canonical text in its original language; extensively edited."
+                : "Texto clásico de amplia circulación en su idioma de origen; profusamente editado.";
         } else if (score <= 45) {
             label = ObscurityLabel.WELL_KNOWN;
-            description = "Obra conocida con múltiples ediciones de referencia.";
+            description = isEn
+                ? "Well-known work with multiple reference editions."
+                : "Obra conocida con múltiples ediciones de referencia.";
         }
 
         return {
@@ -287,14 +330,17 @@
      * @param {number} [options.originalEditionsFound=0]
      * @returns {Object} { status, coverageScore, conclusionNotes, confidence }
      */
-    function evaluateAuditEvidence({ targetLang = "es", evidences = [], targetEditionsFound = 0, originalEditionsFound = 0 }) {
+    function evaluateAuditEvidence({ targetLang = "es", evidences = [], targetEditionsFound = 0, originalEditionsFound = 0, lang = "es" }) {
+        const isEn = lang === "en";
         const coverage = calculateCoverageScore(evidences);
 
         if (targetEditionsFound > 0) {
             return {
                 status: TranslationStatus.TRANSLATION_POSSIBLE,
                 coverageScore: coverage.score,
-                conclusionNotes: `Se detectaron ${targetEditionsFound} posibles registros en ${targetLang.toUpperCase()}. Requiere cotejo filológico manual para descartar falsos positivos o adaptaciones parciales.`,
+                conclusionNotes: isEn
+                    ? `Detected ${targetEditionsFound} potential record(s) in ${targetLang.toUpperCase()}. Manual philological review is required to rule out false positives or partial adaptations.`
+                    : `Se detectaron ${targetEditionsFound} posibles registros en ${targetLang.toUpperCase()}. Requiere cotejo filológico manual para descartar falsos positivos o adaptaciones parciales.`,
                 confidence: "MODERATE"
             };
         }
@@ -303,7 +349,9 @@
             return {
                 status: TranslationStatus.STRONG_NO_TRANSLATION_EVIDENCE,
                 coverageScore: coverage.score,
-                conclusionNotes: `No se identificó ninguna traducción al ${targetLang.toUpperCase()} en los catálogos consultados (${coverage.successCount} fuentes exitosas). Constituye evidencia negativa robusta, aunque no prueba absoluta ontológica de inexistencia.`,
+                conclusionNotes: isEn
+                    ? `No translation into ${targetLang.toUpperCase()} was identified in the consulted catalogs (${coverage.successCount} successful source(s)). This constitutes strong negative evidence, though not absolute ontological proof of non-existence.`
+                    : `No se identificó ninguna traducción al ${targetLang.toUpperCase()} en los catálogos consultados (${coverage.successCount} fuentes exitosas). Constituye evidencia negativa robusta, aunque no prueba absoluta ontológica de inexistencia.`,
                 confidence: coverage.score >= 80 ? "HIGH" : "MODERATE"
             };
         }
@@ -312,7 +360,9 @@
             return {
                 status: TranslationStatus.NO_TRANSLATION_FOUND,
                 coverageScore: coverage.score,
-                conclusionNotes: `No se hallaron coincidencias, pero la cobertura de búsqueda (${coverage.score}%) es acotada.`,
+                conclusionNotes: isEn
+                    ? `No matches were found, but search coverage (${coverage.score}%) is limited.`
+                    : `No se hallaron coincidencias, pero la cobertura de búsqueda (${coverage.score}%) es acotada.`,
                 confidence: "LOW"
             };
         }
@@ -320,7 +370,9 @@
         return {
             status: TranslationStatus.INSUFFICIENT_EVIDENCE,
             coverageScore: coverage.score,
-            conclusionNotes: "Las consultas a las fuentes principales fallaron o resultaron inconcluyentes por cortes de red o límites de API.",
+            conclusionNotes: isEn
+                ? "Queries to primary sources failed or were inconclusive due to network errors or API rate limits."
+                : "Las consultas a las fuentes principales fallaron o resultaron inconcluyentes por cortes de red o límites de API.",
             confidence: "UNKNOWN"
         };
     }
@@ -362,6 +414,8 @@
      * Full audit of a work object.
      */
     function auditWork(work, targetLang = "es", options = {}) {
+        const lang = options.lang === "en" ? "en" : "es";
+        const isEn = lang === "en";
         const authorDeathYear = work.authorDeathYear || (work.author && work.author.death_year) || work.author_death_year || null;
         const publicationYear = work.estimated_year || work.estimated_first_publication_year || null;
         const explicitJurisdiction = Boolean(options.jurisdiction);
@@ -370,7 +424,8 @@
             authorDeathYear,
             publicationYear,
             currentYear: options.currentYear,
-            jurisdiction: options.jurisdiction || "LIFE_70"
+            jurisdiction: options.jurisdiction || "LIFE_70",
+            lang
         });
 
         const evidences = Array.isArray(work.evidences) ? work.evidences : [];
@@ -387,7 +442,8 @@
             targetLang,
             evidences,
             targetEditionsFound: targetEditions,
-            originalEditionsFound: originalEditions
+            originalEditionsFound: originalEditions,
+            lang
         });
 
         const hasObscurityData =
@@ -402,18 +458,23 @@
                 editionsCount: originalEditions,
                 digitalizationsCount: digitalizationsCount,
                 sitelinksCount: work.sitelinks_count || 0,
-                holdingsCount: work.holdings_count || 0
+                holdingsCount: work.holdings_count || 0,
+                lang
             })
             : {
                 score: null,
                 label: "UNKNOWN",
-                description: "Sin datos cuantitativos de catálogos para estimar oscuridad bibliográfica.",
+                description: isEn
+                    ? "No quantitative catalog data available to estimate bibliographic obscurity."
+                    : "Sin datos cuantitativos de catálogos para estimar oscuridad bibliográfica.",
                 insufficientData: true
             };
 
         return {
             title: work.title || work.canonical_title,
-            author: typeof work.author === 'string' ? work.author : (work.author ? work.author.name : "Desconocido"),
+            author: typeof work.author === 'string'
+                ? work.author
+                : (work.author ? work.author.name : (isEn ? "Unknown" : "Desconocido")),
             original_language: work.original_language || "de",
             target_language: targetLang,
             estimated_year: publicationYear,
@@ -562,11 +623,15 @@
     /**
      * Generates a complete Markdown editorial dossier for publishing houses (Domicilio indeterminado).
      */
-    function generateEditorialDossier(auditData) {
+    function generateEditorialDossier(auditData, lang = "es") {
+        const isEn = lang === "en";
         const w = auditData;
-        const author = typeof w.author === 'string' ? w.author : (w.author ? w.author.name : "Anónimo");
-        const langName = LanguageNames[w.original_language] || w.original_language;
-        const targetName = LanguageNames[w.target_language || "es"] || (w.target_language || "es");
+        const author = typeof w.author === 'string'
+            ? w.author
+            : (w.author ? w.author.name : (isEn ? "Anonymous" : "Anónimo"));
+        const langName = getLanguageName(w.original_language, lang);
+        const targetCode = w.target_language || "es";
+        const targetName = getLanguageName(targetCode, lang);
 
         let evidenceRows = "";
         if (Array.isArray(w.evidences) && w.evidences.length > 0) {
@@ -574,11 +639,56 @@
                 return `| **${ev.source}** | \`${ev.query || ev.query_type}\` | ${ev.result || ev.result_summary} |`;
             }).join("\n");
         } else {
-            evidenceRows = "| (Sin fuentes detalladas) | - | - |";
+            evidenceRows = isEn
+                ? "| (No detailed sources) | - | - |"
+                : "| (Sin fuentes detalladas) | - | - |";
+        }
+
+        if (isEn) {
+            return `# ARCHAEOLOGICAL EDITORIAL DOSSIER: ${w.title}
+**Instrument:** CORPUS INEDITUM (v1.1.0)  
+**Issue Date:** ${new Date().toISOString().split('T')[0]}  
+**Editorial Destination:** Domicilio indeterminado / Historical Translation Scouting
+
+---
+
+## 1. Bibliographic Identification (FRBR Work)
+- **Canonical Title:** *${w.title}*
+- **Author / Responsibility:** ${author}
+- **Original Language:** ${langName} (\`${w.original_language}\`)
+- **Audited Target Language:** ${targetName} (\`${targetCode}\`)
+- **Estimated Publication Year:** ${w.estimated_year || "N/A"}
+- **Author Death Year:** ${w.author_death_year ? `${w.author_death_year} CE` : "Unknown / Unrecorded"}
+
+## 2. Epistemic Translation Verdict
+- **Audit Status:** \`${w.status}\`
+- **Search Coverage Score:** **${w.coverage_score}%**
+- **Auditor Conclusion:**
+  > ${w.conclusion || "No verdict recorded."}
+
+### Applied Epistemic Principle
+> *The absence of records in open catalogs constitutes strong negative evidence regarding commercial or academic editions in the target language, but does not amount to absolute ontological proof that no manuscript or ephemeral version has ever existed.*
+
+## 3. Authority Source Evidence Log
+| Consulted Source | Search Strategy | Recorded Result |
+| :--- | :--- | :--- |
+${evidenceRows}
+
+## 4. Intellectual Property & Public Domain Status
+- **Assessment:** \`${w.pd_status}\`
+- **Rule:** ${w.pd_details?.ruleApplied || "Life + 70"}
+- **Legal Rationale:** ${w.pd_details?.explanation || "Preliminary heuristic assessment subject to legal verification."}
+
+## 5. Editorial Directive (Domicilio Indeterminado Doctrine)
+> **Direct Translation Principle:** *Translations are not translated from translations*. If this work is selected for publication in the target language, the source text must be collated directly against the original printed or manuscript witness in \`${w.original_language}\` (first edition or high-resolution scan), excluding any mediation via third-language versions.
+
+---
+*Automatically generated by the Corpus Ineditum audit engine.*
+`;
         }
 
         return `# DOSSIER EDITORIAL ARQUEOLÓGICO: ${w.title}
-**Instrumento:** CORPUS INEDITUM (v2.0.0)  
+**Instrumento:** CORPUS INEDITUM (v1.1.0)  
 **Fecha de Emisión:** ${new Date().toISOString().split('T')[0]}  
 **Destino Editorial:** Domicilio indeterminado / Scouting de Traducción Histórica
 
@@ -624,6 +734,8 @@ ${evidenceRows}
         PublicDomainStatus,
         ObscurityLabel,
         LanguageNames,
+        LanguageNamesEn,
+        getLanguageName,
         assessPublicDomain,
         calculateCoverageScore,
         calculateObscurityScore,
